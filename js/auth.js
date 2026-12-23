@@ -88,6 +88,9 @@ A.init = async () => {
   if(CONFIG.SOURCE === 'firebase'){
     if(!window.firebase || !CONFIG.FIREBASE) throw new Error('Configuration Firebase manquante (js/config.js).');
     if(!firebase.apps.length) firebase.initializeApp(CONFIG.FIREBASE);
+    /* Retour d'une connexion Google par redirection */
+    try { const r = await firebase.auth().getRedirectResult(); if(r && r.user){ await profilOuAdmin(r.user); return A.current; } }
+    catch(err){ A.redirectErr = err.message; }
     return new Promise(res => {
       const off = firebase.auth().onAuthStateChanged(async u => { off(); if(u){ try { await chargerProfil(u); } catch(e){ A.current = null; } } res(A.current); });
     });
@@ -152,7 +155,13 @@ async function profilOuAdmin(user){
 }
 A.loginGoogle = async () => {
   const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
-  const cred = await firebase.auth().signInWithPopup(p);
+  let cred;
+  try { cred = await firebase.auth().signInWithPopup(p); }
+  catch(err){
+    /* Fenêtre bloquée (navigateur intégré, appli installée…) : connexion par redirection */
+    if(['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(err.code)){ await firebase.auth().signInWithRedirect(p); return null; }
+    throw err;
+  }
   await profilOuAdmin(cred.user);
   return A.current;
 };

@@ -20,7 +20,7 @@ App.boot = async () => {
       if(!C.raw) C.raw = CODIAL_DEMO.generate();
     }
     const u = await A.init();
-    if(u) await App.start(); else App.showLogin();
+    if(u) await App.start(); else App.showLogin(A.redirectErr);
   } catch(err){ console.error(err); App.showLogin(err.message); }
 };
 App.showLogin = (msg) => {
@@ -42,7 +42,7 @@ App.showLogin = (msg) => {
 };
 App.google = async () => {
   const err = document.getElementById('lgErr'); err.textContent = '';
-  try { await A.loginGoogle(); await App.start(); }
+  try { if(await A.loginGoogle()) await App.start(); }
   catch(x){ err.textContent = x.code === 'auth/popup-closed-by-user' ? '' : x.code === 'auth/unauthorized-domain' ? 'Ce site n\'est pas encore autorisé pour la connexion Google.' : (x.message || String(x)); }
 };
 /* (ancien démarrage par mot de passe, conservé sans lien) */
