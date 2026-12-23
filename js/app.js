@@ -66,6 +66,7 @@ App.start = async () => {
   } else {
   await S.init();                 /* saisies d'abord : portefeuilles et transferts fixent les propriétaires */
   if(window.Conges) await Conges.charger();
+  if(window.Frais && A.can('frais')) await Frais.charger();
   await C.load(A.scope());
   }
   if(window.Cloud && Cloud.actif() && A.isAdmin()){ try { await Cloud.listerSauvegardes(); } catch(err){ console.warn(err); } }

@@ -34,6 +34,7 @@ A.RUBRIQUES = [
   {id:'graphiques',  g:'pilotage', label:'Graphiques', icon:'trendUp'},
   {id:'margeperdue', g:'pilotage', label:'Marge perdue', icon:'trendDown'},
   {id:'conges',      g:'pilotage', label:'Demandes de congé', icon:'calendar'},
+  {id:'frais',       g:'pilotage', label:'Notes de frais', icon:'invoice'},
   {id:'compterendu', g:'pilotage', label:'Compte rendu mensuel', icon:'report'},
   {id:'devis',       g:'codial', label:'Devis', icon:'file', type:'DE'},
   {id:'commandes',   g:'codial', label:'Commandes', icon:'cart', type:'CC'},
@@ -73,13 +74,14 @@ A.EDITS = [
   {id:'portefeuilles',label:'Préparer et valider les portefeuilles'},
   {id:'transferts',  label:'Transférer des clients'},
   {id:'conges',      label:'Demander des congés'},
-  {id:'validerConges', label:'Valider ou refuser les demandes de congé'}
+  {id:'validerConges', label:'Valider ou refuser les demandes de congé'},
+  {id:'frais',       label:'Saisir ses notes de frais'}
 ];
 const ALL_R = A.RUBRIQUES.map(r => r.id), ALL_E = A.EDITS.map(e => e.id);
 A.PRESETS = {
   admin:      {label:'Administrateur', rubriques:ALL_R, edits:ALL_E, perimetre:{mode:'tous', coms:[]}, voirMarges:true},
   direction:  {label:'Direction', rubriques:ALL_R.filter(r => !['utilisateurs','connexion','sauvegarde','journal'].includes(r)), edits:['motDirection','validerConges','conges'], perimetre:{mode:'tous', coms:[]}, voirMarges:true},
-  commercial: {label:'Commercial', rubriques:['dashboard','clients','portefeuille','visites','relances','objectifs','analyse','margeperdue','conges','actifs','reunion','devis','commandes','livraisons','factures','reglements','articles','prix','primes','nouveaux'], edits:['visites','relances','notes','conges'], perimetre:{mode:'siens', coms:[]}, voirMarges:true},
+  commercial: {label:'Commercial', rubriques:['dashboard','clients','portefeuille','visites','relances','objectifs','analyse','margeperdue','conges','frais','actifs','reunion','devis','commandes','livraisons','factures','reglements','articles','prix','primes','nouveaux'], edits:['visites','relances','notes','conges','frais'], perimetre:{mode:'siens', coms:[]}, voirMarges:true},
   conges:     {label:'Congés uniquement', rubriques:['conges'], edits:['conges'], perimetre:{mode:'liste', coms:[]}, voirMarges:false},
   consultation:{label:'Consultation', rubriques:['dashboard','clients','devis','commandes','factures','articles'], edits:[], perimetre:{mode:'tous', coms:[]}, voirMarges:false}
 };

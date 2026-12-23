@@ -65,6 +65,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Notes de frais : le commercial ne voit et ne saisit que les siennes ; la direction et l'administrateur voient tout.
+    function voitFrais() { return active() && (isAdmin() || (me().preset == 'direction' && can('frais'))); }
+    match /frais/{id} {
+      allow read: if voitFrais() || (active() && resource.data.compte == request.auth.uid);
+      allow create: if canEdit('frais') && request.resource.data.compte == request.auth.uid;
+      allow update, delete: if canEdit('frais') && resource.data.compte == request.auth.uid;
+    }
+    match /frais_photos/{id} {
+      allow read: if voitFrais() || (active() && resource.data.compte == request.auth.uid);
+      allow create: if canEdit('frais') && request.resource.data.compte == request.auth.uid;
+      allow update, delete: if canEdit('frais') && resource.data.compte == request.auth.uid;
+    }
+
     // ---------- Saisies du CRM ----------
     match /crm/{section} {
       allow read: if staff();
