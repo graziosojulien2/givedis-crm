@@ -1,0 +1,87 @@
+rules_version = '2';
+// =====================================================================
+// GIVEDIS CRM — Règles de sécurité Firestore (droits à 2 niveaux)
+// Niveau 1 : rubriques et saisies (users/{uid}.rubriques / .edits)
+// Niveau 2 : périmètre (users/{uid}.perimetre = {mode:'tous'|'siens'|'liste', coms:[…]})
+// Collections codial_* : en attendant CODIAL, seul l'administrateur les publie (sauvegarde
+// GIVEDIS OS + import compta). Au branchement, le script de synchronisation (Admin SDK) prendra le relais.
+// Projet Firebase propre au CRM : aucun lien avec GIVEDIS OS.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function active() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && me().actif != false; }
+    function isAdmin() { return active() && me().preset == 'admin'; }
+    function can(r) { return active() && (isAdmin() || r in me().rubriques); }
+    function canEdit(e) { return active() && (isAdmin() || e in me().edits); }
+    function inScope(com) {
+      return active() && (isAdmin()
+        || me().perimetre.mode == 'tous'
+        || (me().perimetre.mode == 'siens' && com == me().commercial)
+        || (me().perimetre.mode == 'liste' && com in me().perimetre.coms));
+    }
+    function canSales() { return can('clients') || can('devis') || can('commandes') || can('livraisons') || can('factures') || can('reglements'); }
+
+    // ---------- Comptes ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+      // Premier démarrage : l'adresse de l'administrateur crée son propre profil administrateur
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.auth.token.email == 'grazioso.julien@gmail.com'
+                    && request.resource.data.preset == 'admin';
+    }
+    // Identifiant → adresse de connexion (aucune donnée sensible)
+    match /logins/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Données CODIAL (lecture seule) ----------
+    match /codial/{doc}            { allow read: if active();  allow write: if isAdmin(); }
+    match /codial_ref/{doc}        { allow read: if active();  allow write: if isAdmin(); }
+    match /codial_clients/{doc}    { allow read: if canSales() && inScope(resource.data.commercial); allow write: if isAdmin(); }
+    match /codial_docs/{doc}       { allow read: if canSales() && inScope(resource.data.commercial); allow write: if isAdmin(); }
+    match /codial_achats/{doc}     { allow read: if can('achats'); allow write: if isAdmin(); }
+    // Historique des visites repris de GIVEDIS OS (paquets, lecture seule)
+    match /crm_visites_hist/{doc}  { allow read: if inScope(resource.data.commercial); allow write: if isAdmin(); }
+
+    // ---------- Saisies du CRM ----------
+    match /crm/{section} {
+      allow read: if active();
+      allow write: if isAdmin()
+                   || (section == 'objectifs'     && canEdit('objectifs'))
+                   || (section == 'primes'        && canEdit('regles'))
+                   || (section == 'settings'      && canEdit('regles'))
+                   || (section == 'officiels'     && canEdit('officiels'))
+                   || (section == 'rentabilite'   && canEdit('rentabilite'))
+                   || (section == 'comptesRendus' && canEdit('compterendu'))
+                   || (section in ['primeActifs', 'primeFidelite', 'primeMarge'] && canEdit('regles'))
+                   || (section == 'renta3'        && canEdit('rentabilite'))
+                   || (section == 'clotures'      && canEdit('cloture'))
+                   || (section == 'transferts'    && canEdit('transferts'))
+                   || (section == 'portefeuilles' && canEdit('portefeuilles'))
+                   || (section == 'reunions'      && canEdit('reunion'))
+                   || (section == 'direction'     && canEdit('motDirection'))
+                   || (section == 'alertesIgnorees' && active())
+                   || (section == 'journal'       && active());
+    }
+    match /visites/{id} {
+      allow read: if inScope(resource.data.commercial);
+      allow create, update: if canEdit('visites') && inScope(request.resource.data.commercial);
+      allow delete: if canEdit('visites') && inScope(resource.data.commercial);
+    }
+    match /relances/{id} {
+      allow read: if inScope(resource.data.commercial);
+      allow create, update: if canEdit('relances') && inScope(request.resource.data.commercial);
+      allow delete: if canEdit('relances') && inScope(resource.data.commercial);
+    }
+    match /notes/{id} {
+      allow read: if inScope(resource.data.commercial);
+      allow create, update: if canEdit('notes') && inScope(request.resource.data.commercial);
+      allow delete: if canEdit('notes') && inScope(resource.data.commercial);
+    }
+  }
+}
