@@ -54,7 +54,8 @@ UI.csvT = id => {
 UI.kpi = (label, val, sub='', cls='', click='') => `<div class="kpi ${cls} ${click ? 'click' : ''}" ${click ? `onclick="${click}"` : ''}><div class="lab">${label}</div><div class="val">${val}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
 /* Avatar(s) d'un compte : photo du commercial, de l'équipe du magasin ou de la direction, sinon initiales */
 UI.avatar = (u, taille=34) => {
-  const A_ = CONFIG.AVATARS || {}, l = (u.commercial && A_[u.commercial]) || A_[u.preset] || null;
+  const A_ = CONFIG.AVATARS || {}, perso = u.personne && (CONFIG.PERSONNES || []).find(p => p[0] === u.personne);
+  const l = perso ? [[perso[0], perso[1]]] : (u.commercial && A_[u.commercial]) || A_[u.preset] || null;
   if(!l){ const ini = (u.nom || u.login || '?').split(/[\s@.]+/).filter(Boolean).map(x => x[0]).join('').slice(0, 2).toUpperCase(); return `<div class="avatar" style="width:${taille}px;height:${taille}px">${e(ini)}</div>`; }
   return `<div class="avatars" style="--t:${taille}px" title="${e(l.map(x => x[1]).join(', '))}">${l.map(x => `<img src="assets/avatars/${x[0]}.jpg" alt="${e(x[1])}" loading="lazy">`).join('')}</div>`;
 };

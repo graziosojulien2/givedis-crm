@@ -22,6 +22,7 @@ service cloud.firestore {
         || (me().perimetre.mode == 'siens' && com == me().commercial)
         || (me().perimetre.mode == 'liste' && com in me().perimetre.coms));
     }
+    function staff() { return active() && me().preset != 'conges'; }
     function canSales() { return can('clients') || can('devis') || can('commandes') || can('livraisons') || can('factures') || can('reglements'); }
 
     // ---------- Comptes ----------
@@ -40,8 +41,8 @@ service cloud.firestore {
     }
 
     // ---------- Données CODIAL (lecture seule) ----------
-    match /codial/{doc}            { allow read: if active();  allow write: if isAdmin(); }
-    match /codial_ref/{doc}        { allow read: if active();  allow write: if isAdmin(); }
+    match /codial/{doc}            { allow read: if staff();  allow write: if isAdmin(); }
+    match /codial_ref/{doc}        { allow read: if staff();  allow write: if isAdmin(); }
     match /codial_clients/{doc}    { allow read: if canSales() && inScope(resource.data.commercial); allow write: if isAdmin(); }
     match /codial_docs/{doc}       { allow read: if canSales() && inScope(resource.data.commercial); allow write: if isAdmin(); }
     match /codial_achats/{doc}     { allow read: if can('achats'); allow write: if isAdmin(); }
@@ -66,7 +67,7 @@ service cloud.firestore {
 
     // ---------- Saisies du CRM ----------
     match /crm/{section} {
-      allow read: if active();
+      allow read: if staff();
       allow write: if isAdmin()
                    || (section == 'objectifs'     && canEdit('objectifs'))
                    || (section == 'primes'        && canEdit('regles'))

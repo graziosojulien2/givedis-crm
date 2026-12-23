@@ -39,6 +39,7 @@ ACT.user = id => {
     <div class="grid g2"><label class="f"><span>Nom affiché</span><input id="uNom" value="${e(u.nom || '')}" placeholder="Prénom Nom"></label>
       <label class="f"><span>${isFb ? 'Adresse e-mail (identifiant)' : 'Identifiant'}</span><input id="uLogin" value="${e(u.login || '')}" ${id && isFb ? 'disabled' : ''} placeholder="${isFb ? 'prenom.nom@givedis.fr' : 'prenom'}"></label></div>
     <div class="grid g2"><label class="f"><span>${id ? (isFb ? 'Mot de passe' : 'Nouveau mot de passe (laisser vide pour ne pas changer)') : 'Mot de passe (6 caractères min.)'}</span>${id && isFb && String(u.login).includes('@') ? `<button class="btn ghost" onclick="ACT.resetPw('${id}')">${U.icon('mail')} Envoyer un e-mail de réinitialisation</button>` : id && isFb ? `<div class="row" style="flex-wrap:nowrap"><input id="uPassR" type="text" autocomplete="new-password" placeholder="nouveau mot de passe"><button class="btn ghost" onclick="ACT.resetPw('${id}', document.getElementById('uPassR').value)">Changer</button></div>` : `<input id="uPass" type="text" autocomplete="new-password" placeholder="${id ? 'inchangé' : ''}">`}</label>
+      <label class="f"><span>Personne (demandes de congé, avatar)</span><select id="uPers"><option value="">— Compte partagé / aucune —</option>${(CONFIG.PERSONNES || []).map(p => `<option value="${p[0]}" ${u.personne === p[0] ? 'selected' : ''}>${e(p[1])}</option>`).join('')}</select></label>
       <label class="f"><span>Commercial lié (pour « ses clients » et les primes)</span><select id="uCom"><option value="">— Aucun —</option>${coms.map(c => `<option value="${c.code}" ${u.commercial === c.code ? 'selected' : ''}>${e(c.nom)}</option>`).join('')}</select></label></div>
     <label class="f"><span>Profil de départ</span><select id="uPreset" onchange="ACT.applyPreset(this.value)">${Object.entries(A.PRESETS).map(([k, v]) => `<option value="${k}" ${u.preset === k ? 'selected' : ''}>${v.label}</option>`).join('')}<option value="perso" ${!A.PRESETS[u.preset] ? 'selected' : ''}>Personnalisé</option></select></label>
     <div id="uDroits" style="${u.preset === 'admin' ? 'opacity:.45;pointer-events:none' : ''}">
@@ -69,7 +70,7 @@ ACT.saveUser = async id => {
   const preset = g('uPreset').value;
   const mode = (document.querySelector('[name=uP]:checked') || {}).value || 'tous';
   const u = Object.assign({}, old, {id: id || null, nom:g('uNom').value.trim(), login: g('uLogin').value.trim().toLowerCase(), preset,
-    commercial: g('uCom').value || null,
+    commercial: g('uCom').value || null, personne: g('uPers') ? (g('uPers').value || null) : (old.personne || null),
     rubriques:[...document.querySelectorAll('.uR:checked')].map(x => x.value), edits:[...document.querySelectorAll('.uE:checked')].map(x => x.value),
     perimetre:{mode, coms:[...document.querySelectorAll('.uPC:checked')].map(x => x.value)}, voirMarges:g('uMg').checked, actif:g('uActif').checked});
   if(!u.nom) return U.toast('Nom obligatoire.', 'bad');

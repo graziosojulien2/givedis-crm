@@ -57,9 +57,17 @@ App.start = async () => {
   document.getElementById('login').classList.remove('on');
   document.getElementById('view').innerHTML = `<div class="empty">${U.icon('refresh')}<p>Chargement des données CODIAL…</p></div>`;
   document.getElementById('app').classList.add('on');
+  if(A.current.preset === 'conges'){
+    /* Compte « Congés uniquement » : aucune donnée commerciale n'est chargée */
+    S.d = S.blank();
+    C.raw = {meta:{source:CONFIG.SOURCE, sansLignes:true, absent:[]}, commerciaux:[], familles:[], fournisseurs:[], articles:[], clients:[], documents:[], reglements:[], achats:[]};
+    C.rebuild();
+    if(window.Conges) await Conges.charger();
+  } else {
   await S.init();                 /* saisies d'abord : portefeuilles et transferts fixent les propriétaires */
   if(window.Conges) await Conges.charger();
   await C.load(A.scope());
+  }
   if(window.Cloud && Cloud.actif() && A.isAdmin()){ try { await Cloud.listerSauvegardes(); } catch(err){ console.warn(err); } }
   App.renderShell();
   window.addEventListener('hashchange', App.render);
@@ -82,7 +90,7 @@ App.renderShell = () => {
   const fab = document.getElementById('fab'); if(fab){ fab.innerHTML = U.icon('plus') + 'Visite'; fab.classList.toggle('on', A.can('visites') && A.canEdit('visites')); }
   const ini = (u.nom || u.login).split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
   const prof = (A.PRESETS[u.preset] || {}).label || 'Profil personnalisé';
-  document.getElementById('sideFoot').innerHTML = `<div class="who">${UI.avatar(u, (CONFIG.AVATARS[u.commercial] || CONFIG.AVATARS[u.preset] || []).length > 1 ? 28 : 34)}<div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e(u.nom || u.login)}</div><div class="role">${e(prof)}${u.commercial ? ' · ' + e(C.nomCom(u.commercial)) : ''}</div></div>
+  document.getElementById('sideFoot').innerHTML = `<div class="who">${UI.avatar(u, !u.personne && (CONFIG.AVATARS[u.commercial] || CONFIG.AVATARS[u.preset] || []).length > 1 ? 28 : 34)}<div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e(u.nom || u.login)}</div><div class="role">${e(prof)}${u.commercial ? ' · ' + e(C.nomCom(u.commercial)) : ''}</div></div>
     <button title="Mon compte" onclick="location.hash='#/compte'">${U.icon('user')}</button><button title="Se déconnecter" onclick="A.logout()">${U.icon('logout')}</button></div>`;
   const m = C.D.meta || {};
   document.getElementById('syncInfo').innerHTML = `<span class="dot ${m.source === 'firebase' ? 'ok' : ''}"></span>${m.source === 'demo' ? 'CODIAL : données de démonstration' : m.source === 'givedis-os' ? 'Test : données GIVEDIS OS' : m.sansLignes ? (m.publieLe ? 'Chiffres compta publiés le ' + U.fdate(m.publieLe.slice(0, 10)) : 'Aucun chiffre en ligne') : 'CODIAL synchronisé le ' + U.fdate((m.derniereSynchro || '').slice(0, 10)) + ' à ' + (m.derniereSynchro || '').slice(11, 16)}`;

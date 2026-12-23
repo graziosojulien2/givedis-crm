@@ -80,6 +80,7 @@ A.PRESETS = {
   admin:      {label:'Administrateur', rubriques:ALL_R, edits:ALL_E, perimetre:{mode:'tous', coms:[]}, voirMarges:true},
   direction:  {label:'Direction', rubriques:ALL_R.filter(r => !['utilisateurs','connexion','sauvegarde','journal'].includes(r)), edits:['motDirection','validerConges','conges'], perimetre:{mode:'tous', coms:[]}, voirMarges:true},
   commercial: {label:'Commercial', rubriques:['dashboard','clients','portefeuille','visites','relances','objectifs','analyse','margeperdue','conges','actifs','reunion','devis','commandes','livraisons','factures','reglements','articles','prix','primes','nouveaux'], edits:['visites','relances','notes','conges'], perimetre:{mode:'siens', coms:[]}, voirMarges:true},
+  conges:     {label:'Congés uniquement', rubriques:['conges'], edits:['conges'], perimetre:{mode:'liste', coms:[]}, voirMarges:false},
   consultation:{label:'Consultation', rubriques:['dashboard','clients','devis','commandes','factures','articles'], edits:[], perimetre:{mode:'tous', coms:[]}, voirMarges:false}
 };
 
@@ -218,7 +219,7 @@ A.list = async () => {
   }
   return USERS.map(u => Object.assign({}, u));
 };
-const PROFIL_KEYS = ['nom','preset','commercial','rubriques','edits','perimetre','voirMarges','actif'];
+const PROFIL_KEYS = ['nom','preset','commercial','rubriques','edits','perimetre','voirMarges','actif', 'personne'];
 A.save = async (u, password) => {
   if(!A.isAdmin()) throw new Error('Réservé à l\'administrateur.');
   const login = String(u.login || '').trim().toLowerCase();

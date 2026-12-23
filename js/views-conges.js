@@ -33,14 +33,12 @@ Conges.jours = (deb, fin, demiDeb, demiFin) => {
 
 /* ---------- Personnes ---------- */
 /* Commerciaux et équipe du magasin (par portefeuille), puis l'équipe de direction (CONFIG.CONGES_DIRECTION) */
-Conges.personnes = () => {
-  const A_ = CONFIG.AVATARS || {}, out = [], vus = new Set();
-  (C.raw && C.raw.commerciaux || []).forEach(c => (A_[c.code] || []).forEach(([k, n]) => { if(!vus.has(k)){ vus.add(k); out.push({k, nom:n, com:c.code, equipe:c.comptoir ? 'Magasin' : 'Commercial'}); } }));
-  (CONFIG.CONGES_DIRECTION || []).forEach(([k, n]) => { if(!vus.has(k)){ vus.add(k); out.push({k, nom:n, com:'DIR', equipe:'Direction'}); } });
-  return out;
-};
+Conges.personnes = () => (CONFIG.PERSONNES || []).map(([k, nom, com]) => ({k, nom, com, equipe:com === 'CPT' ? 'Magasin' : com === 'DIR' ? 'Direction' : 'Commercial'}));
 /* Pour qui ce compte peut-il demander ? Compte commercial / magasin : son portefeuille ; compte direction : l'équipe de direction */
-const mesPersonnes = () => { const u = A.current; if(!u) return []; const P = Conges.personnes(); if(A.isAdmin()) return P; if(u.preset === 'direction') return P.filter(p => p.com === 'DIR'); return P.filter(p => p.com === u.commercial); };
+/* Compte personnel : uniquement sa personne. Compte partagé : son équipe. Administrateur : tout le monde. */
+const mesPersonnes = () => { const u = A.current; if(!u) return []; const P = Conges.personnes(); if(A.isAdmin()) return P;
+  if(u.personne) return P.filter(p => p.k === u.personne);
+  if(u.preset === 'direction') return P.filter(p => p.com === 'DIR'); return P.filter(p => p.com === u.commercial); };
 const avatarDe = nom => { const p = Conges.personnes().find(x => x.nom === nom); return p ? `<img src="assets/avatars/${p.k}.jpg" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">` : ''; };
 
 /* ---------- Données ---------- */
@@ -80,7 +78,7 @@ V.conges = {eyebrow:'Équipe', title:'Demandes de congé', render(){
   const rep = Conges.nouvellesReponses();
   return `${rep.length ? `<div class="card" style="border-top-color:var(--green)"><b>Réponse à ta demande</b>${rep.map(c => `<div class="small" style="margin-top:6px">${tagStatut(c.statut)} ${e(c.type)} · ${libPeriode(c)}${c.motifRefus ? ` — <i>${e(c.motifRefus)}</i>` : ''}</div>`).join('')}<div class="row end"><button class="btn sm ghost" onclick="ACT.congesVu()">J'ai vu</button></div></div>` : ''}
   <div class="filters no-print">${peutDemander ? `<button class="btn" onclick="ACT.congeNouveau()">${U.icon('plus')} Nouvelle demande</button>` : ''}<span class="spacer"></span>
-    <button class="btn ghost sm" style="flex:none;width:auto" onclick="UI.set('cg_mois','${U.addM(mk, -1)}')">‹</button><b style="min-width:150px;text-align:center">${U.monthLabel(mk)}</b><button class="btn ghost sm" style="flex:none;width:auto" onclick="UI.set('cg_mois','${U.addM(mk, 1)}')">›</button>
+    <span class="row" style="flex:none;gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" onclick="UI.set('cg_mois','${U.addM(mk, -1)}')">‹</button><b style="min-width:150px;text-align:center">${U.monthLabel(mk)}</b><button class="btn ghost sm" onclick="UI.set('cg_mois','${U.addM(mk, 1)}')">›</button></span>
     <button class="btn ghost" style="flex:none;width:auto" onclick="window.print()">${U.icon('print')} PDF</button></div>
   ${valid ? `<div class="card flush" style="border-top-color:var(--orange)"><div class="card-h"><div><div class="eyebrow">À valider par la direction</div><h3>Demandes en attente (${attente.length})</h3></div></div>
     ${attente.length ? `<div class="tbl-wrap"><table class="t"><thead><tr><th>Personne</th><th>Type</th><th>Période</th><th class="num">Jours ouvrés</th><th>Commentaire</th><th>Absents en même temps</th><th></th></tr></thead><tbody>
@@ -119,7 +117,7 @@ ACT.congeNouveau = () => {
   const P = mesPersonnes(), auj = U.todayIso();
   U.modal(`<div class="eyebrow">Nouvelle demande</div><h3>Demande de congé</h3>
     <div class="grid g2">
-      <label class="f"><span>Pour</span><select id="cgPers">${P.map(p => `<option value="${e(p.nom)}">${e(p.nom)}</option>`).join('')}</select></label>
+      <label class="f"><span>Pour</span><select id="cgPers" ${P.length === 1 ? 'disabled' : ''}>${P.map(p => `<option value="${e(p.nom)}">${e(p.nom)}</option>`).join('')}</select></label>
       <label class="f"><span>Type</span><select id="cgType">${TYPES.map(t => `<option>${t}</option>`).join('')}</select></label>
       <label class="f"><span>Du</span><input type="date" id="cgDeb" value="${auj}" oninput="ACT.congeCalc()"></label>
       <label class="f"><span>Au</span><input type="date" id="cgFin" value="${auj}" oninput="ACT.congeCalc()"></label>

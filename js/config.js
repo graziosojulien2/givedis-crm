@@ -40,7 +40,9 @@ window.CONFIG.AVATARS = {
   direction: [['nathalie', 'Nathalie'], ['cecilia', 'Cécilia'], ['fabien', 'Fabien']],
   admin: [['julien', 'Julien Grazioso']]
 };
-/* Demandes de congé : équipe de direction (demandes faites depuis le compte DIRECTION) */
+/* Demandes de congé : personnes (clé d'avatar, prénom, équipe). Chaque compte peut être rattaché à une personne. */
+window.CONFIG.PERSONNES = [['clement', 'Clément', 'CLE'], ['lorris', 'Lorris', 'LOR'], ['gregory', 'Grégory', 'CPT'], ['fabien', 'Fabien', 'CPT'], ['mehdi', 'Mehdi', 'CPT'], ['nathalie', 'Nathalie', 'DIR'], ['cecilia', 'Cécilia', 'DIR'], ['pierre', 'Pierre', 'DIR']];
+/* (ancien) équipe de direction */
 window.CONFIG.CONGES_DIRECTION = [['nathalie', 'Nathalie'], ['cecilia', 'Cécilia'], ['pierre', 'Pierre']];
 /* Bandeau d'équipe en haut de l'appli */
 window.CONFIG.EQUIPE = [['lorris', 'Lorris'], ['clement', 'Clément'], ['gregory', 'Grégory'], ['fabien', 'Fabien'], ['mehdi', 'Mehdi'], ['pierre', 'Pierre'], ['nathalie', 'Nathalie'], ['cecilia', 'Cécilia']];
