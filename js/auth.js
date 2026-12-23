@@ -74,7 +74,7 @@ A.EDITS = [
 const ALL_R = A.RUBRIQUES.map(r => r.id), ALL_E = A.EDITS.map(e => e.id);
 A.PRESETS = {
   admin:      {label:'Administrateur', rubriques:ALL_R, edits:ALL_E, perimetre:{mode:'tous', coms:[]}, voirMarges:true},
-  direction:  {label:'Direction', rubriques:ALL_R.filter(r => !['utilisateurs','connexion','sauvegarde','journal'].includes(r)), edits:['compterendu','notes','motDirection'], perimetre:{mode:'tous', coms:[]}, voirMarges:true},
+  direction:  {label:'Direction', rubriques:ALL_R.filter(r => !['utilisateurs','connexion','sauvegarde','journal'].includes(r)), edits:[], perimetre:{mode:'tous', coms:[]}, voirMarges:true},
   commercial: {label:'Commercial', rubriques:['dashboard','clients','portefeuille','visites','relances','objectifs','analyse','actifs','reunion','devis','commandes','livraisons','factures','reglements','articles','prix','primes','nouveaux'], edits:['visites','relances','notes'], perimetre:{mode:'siens', coms:[]}, voirMarges:true},
   consultation:{label:'Consultation', rubriques:['dashboard','clients','devis','commandes','factures','articles'], edits:[], perimetre:{mode:'tous', coms:[]}, voirMarges:false}
 };
@@ -99,7 +99,7 @@ A.init = async () => {
   if(!USERS.length) await seedDemo();
   /* Nouvelles rubriques ajoutées après coup : on les ouvre aux profils standard */
   let maj = false;
-  const NOUV = {direction:{r:['portefeuille','bilan','reunion','graphiques','actifs','primemarge','simulateur','portefeuilles','transferts'], e:['motDirection']}, commercial:{r:['portefeuille','actifs','reunion'], e:[]}};
+  const NOUV = {direction:{r:['portefeuille','bilan','reunion','graphiques','actifs','primemarge','simulateur','portefeuilles','transferts'], e:[]}, commercial:{r:['portefeuille','actifs','reunion'], e:[]}};
   USERS.forEach(u => { const n = NOUV[u.preset]; if(!n) return; u.vus = u.vus || [];
     n.r.forEach(r => { if(!u.vus.includes(r)){ if(!(u.rubriques || []).includes(r)) u.rubriques = (u.rubriques || []).concat(r); u.vus.push(r); maj = true; } });
     n.e.forEach(x => { if(!u.vus.includes('e:' + x)){ if(!(u.edits || []).includes(x)) u.edits = (u.edits || []).concat(x); u.vus.push('e:' + x); maj = true; } }); });
