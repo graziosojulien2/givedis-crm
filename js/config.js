@@ -37,7 +37,8 @@ window.CONFIG.AVATARS = {
   CLE: [['clement', 'Clément']],
   LOR: [['lorris', 'Lorris']],
   CPT: [['gregory', 'Grégory'], ['fabien', 'Fabien'], ['mehdi', 'Mehdi']],
-  direction: [['nathalie', 'Nathalie'], ['cecilia', 'Cécilia'], ['fabien', 'Fabien']]
+  direction: [['nathalie', 'Nathalie'], ['cecilia', 'Cécilia'], ['fabien', 'Fabien']],
+  admin: [['julien', 'Julien Grazioso']]
 };
 /* Bibliothèques Firebase chargées seulement en ligne */
 window.CONFIG.chargerFirebase = () => CONFIG.SOURCE !== 'firebase' || window.firebase ? Promise.resolve() : ['app', 'auth', 'firestore'].reduce((p, m) => p.then(() => new Promise((ok, ko) => {
