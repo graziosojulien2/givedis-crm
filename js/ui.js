@@ -77,9 +77,12 @@ UI.selMonth = (k='mois', def) => {
 };
 /* Période libre : 12 mois glissants / année / mois / personnalisée */
 UI.PERIODES = [['12m','12 derniers mois'],['annee','Année en cours'],['an1','Année précédente'],['3m','3 derniers mois'],['mois','Mois en cours'],['tout','Tout l\'historique'],['perso','Personnalisée…']];
+UI.TERRAIN = ['vi_per'];
 UI.periode = k => {
   /* Référence : aujourd'hui, ou la fin du dernier mois chiffré si les données s'arrêtent avant (mode test) */
-  const p = UI.get(k, '12m'), t = (window.C && C.D) ? C.dateRef() : U.todayIso(), cm = t.slice(0, 7), y = t.slice(0, 4);
+  /* Activité terrain (visites) : toujours jusqu'à aujourd'hui, même si les chiffres s'arrêtent avant */
+  const terrain = UI.TERRAIN.includes(k);
+  const p = UI.get(k, '12m'), t = terrain || !(window.C && C.D) ? U.todayIso() : C.dateRef(), cm = t.slice(0, 7), y = t.slice(0, 4);
   if(p === 'annee') return {from: y + '-01-01', to: t};
   if(p === 'an1') return {from: (+y - 1) + '-01-01', to: (+y - 1) + '-12-31'};
   if(p === '3m') return {from: U.addM(cm, -2) + '-01', to: t};
