@@ -24,14 +24,30 @@ V.primes = {eyebrow:'Performance', title:'Primes', render(){
       ${p.lignes.map(l => `<tr><td>${e(l.label)}${l.mode === 'seuil' ? ' ' + UI.tag('tout ou rien') : ''}${l.accorde ? ' ' + UI.tag('accordé à la main', 'green') : ''}${A.canEdit('regles') && !p.fige && l.id && l.id !== 'actifs' ? ` <button class="lnk small no-print" onclick="ACT.accorder('${mk}','${c.code}','${l.id}')">${l.accorde ? 'retirer' : 'accorder'}</button>` : ''}</td><td class="num"><b>${M.fmtCrit(l, l.valeur)}</b></td>
         <td class="num">${l.sansObjectif ? '<span class="warn-t">objectif à saisir</span>' : M.fmtCrit(l, l.cible)}</td>
         <td>${U.progress(l.taux, l.taux >= 100 ? 'ok' : l.taux >= 70 ? 'warn' : 'bad')}<div class="hint">${U.pct(Math.min(l.taux, 999))}</div></td>
-        <td class="num"><b class="${l.montant_du ? 'ok-t' : 'mute'}">${U.eur(l.montant_du)}</b><div class="hint">/ ${U.eur(l.montant)}</div></td></tr>`).join('')}
+        <td class="num"><b class="${l.montant_du ? 'ok-t' : 'mute'}">${U.eur(l.montant_du)}</b><div class="hint">/ ${U.eur(l.montant)}</div></td></tr>${nomsNouveaux(l, c.code, mk)}`).join('')}
       </tbody></table></div>`).join('')}</div>
+  ${tableNouveaux(coms, y, cur)}
   <div class="card flush"><div class="card-h"><div><div class="eyebrow">Exercice ${y}</div><h3>Primes mois par mois</h3></div></div>
     <div class="tbl-wrap"><table class="t"><thead><tr><th>Commercial</th>${U.monthsOfYear(y).map(m => `<th class="num">${U.MOISC[+m.slice(5) - 1]}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
     ${yearRows.map(r => `<tr><td><b>${e(r.c.nom)}</b></td>${r.m.map(v => `<td class="num">${v == null ? '<span class="mute">—</span>' : v ? U.eur(v) : '<span class="mute">0</span>'}</td>`).join('')}<td class="num"><b>${U.eur(U.sum(r.m.filter(v => v != null)))}</b></td></tr>`).join('')}
     </tbody></table></div></div>`;
 }};
 
+/* Noms des nouveaux clients sous les critères « nouveaux clients » */
+const nomsNouveaux = (l, com, mk) => {
+  if(!['nouveaux', 'nvxseuil'].includes(l.type)) return '';
+  const liste = l.type === 'nvxseuil' ? M.nvxPrimes(com, mk, l.param) : M.nouveauxDuMois(com, mk);
+  if(!liste.length) return '';
+  return `<tr><td colspan="5" style="padding-top:0;border-top:0"><div class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px;padding-left:10px;border-left:3px solid var(--line2)">${liste.map(x => `<span>${C.D.cli[x.client.code] ? `<a href="#/client/${x.client.code}">${e(x.client.nom)}</a>` : e(x.client.nom)} <span class="hint">${U.fdate(x.fa.date)} · ${U.eur(x.fa.ht)}</span></span>`).join('')}</div></td></tr>`;
+};
+/* Tableau de l'année : nouveaux clients de chaque mois, par commercial */
+const tableNouveaux = (coms, y, cur) => {
+  const ms = U.monthsOfYear(y).filter(m => m <= cur);
+  return `<div class="card flush"><div class="card-h"><div><div class="eyebrow">Exercice ${y} · règle des 12 mois, au moins ${U.eur(M.seuil())} de 1re commande</div><h3>Nouveaux clients mois par mois</h3></div></div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Mois</th>${coms.map(c => `<th>${e(c.nom)}</th>`).join('')}</tr></thead><tbody>
+    ${ms.slice().reverse().map(m => `<tr><td><b>${U.monthLabel(m)}</b></td>${coms.map(c => { const l = M.nouveauxDuMois(c.code, m); return `<td class="small">${l.length ? `<b>${l.length}</b> · ` + l.map(x => C.D.cli[x.client.code] ? `<a href="#/client/${x.client.code}">${e(x.client.nom)}</a>` : e(x.client.nom)).join(', ') : '<span class="mute">—</span>'}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div></div>`;
+};
 ACT.accorder = async (mk, com, id) => {
   const P = S.d.primes, a = (P.accordes = P.accordes || {}), m = (a[mk] = a[mk] || {}), l = (m[com] = m[com] || []);
   const i = l.indexOf(id); if(i >= 0) l.splice(i, 1); else l.push(id);

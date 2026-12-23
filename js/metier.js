@@ -150,12 +150,12 @@ M.calcPrime = (com, mk, opts={}) => {
   let gateOk = true, gateVal = 0, gateSeuil = 0;
   if(P.gate && P.gate.actif){ gateVal = obj.ca ? st.ca / obj.ca * 100 : 0; gateSeuil = +P.gate.seuil || 0; gateOk = gateVal >= gateSeuil; }
   const cibleDe = c => c.cibleSource === 'objectifCA' ? (+obj.ca || 0) : c.cibleSource === 'objectifMarge' ? (+obj.marge || 0) : (+c.cible || 0);
-  /* Critères accordés à la main (ex. visites faites mais rapports saisis après coup) : versés en entier, même si le palier n'est pas atteint */
+  /* Critères accordés à la main (ex. visites faites mais rapports saisis après coup) : versés en entier si le palier d'ouverture est atteint */
   const accordes = (((P.accordes || {})[mk] || {})[com]) || [];
   const lignes = P.criteres.filter(c => c.actif !== false).map(c => {
     const v = valeur(c), cible = cibleDe(c), taux = cible ? v / cible : 0;
     const mode = (c.mode && c.mode !== 'auto') ? c.mode : (P.proratisation ? 'prorata' : 'seuil');
-    if(accordes.includes(c.id)) return Object.assign({}, c, {mode, valeur:v, cible, taux:100, accorde:true, montant_du:Math.round(+c.montant || 0), brut:Math.round(+c.montant || 0)});
+    if(accordes.includes(c.id)) return Object.assign({}, c, {mode, valeur:v, cible, taux:100, accorde:true, montant_du:gateOk ? Math.round(+c.montant || 0) : 0, brut:Math.round(+c.montant || 0)});
     const brut = mode === 'prorata' ? Math.min(1, taux) * (+c.montant || 0) : (taux >= 1 ? (+c.montant || 0) : 0);
     return Object.assign({}, c, {mode, valeur:v, cible, taux:taux * 100, sansObjectif:(c.cibleSource || '').startsWith('objectif') && !cible,
       montant_du: gateOk ? Math.round(brut) : 0, brut: Math.round(brut)});
