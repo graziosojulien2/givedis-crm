@@ -78,7 +78,7 @@ U.modal = (html, opts={}) => {
   m.classList.add('on'); document.body.classList.add('noscroll');
   const f = m.querySelector('input:not([type=hidden]),select,textarea'); if(f && !opts.nofocus) setTimeout(() => f.focus(), 30);
 };
-U.closeModal = () => { const m = document.getElementById('modal'); m.classList.remove('on'); document.body.classList.remove('noscroll'); };
+U.closeModal = () => { const m = document.getElementById('modal'); m.classList.remove('on'); document.body.classList.remove('noscroll'); const i = m.querySelector('.modal-in'); if(i) i.innerHTML = ''; };
 U.confirm = (msg, onYes, label='Confirmer') => {
   U.modal(`<h3>Confirmation</h3><p style="margin:10px 0 18px">${msg}</p>
     <div class="row end"><button class="btn ghost" onclick="U.closeModal()">Annuler</button>
