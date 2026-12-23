@@ -54,6 +54,16 @@ service cloud.firestore {
       match /parts/{p} { allow read, write: if isAdmin(); }
     }
 
+    // Demandes de congé : tout le monde voit le planning ; on ne demande que pour son propre compte ;
+    // la direction (droit validerConges) accepte ou refuse ; le demandeur peut annuler une demande en attente.
+    match /conges/{id} {
+      allow read: if active();
+      allow create: if canEdit('conges') && request.resource.data.compte == request.auth.uid && request.resource.data.statut == 'attente';
+      allow update: if canEdit('validerConges')
+                    || (resource.data.compte == request.auth.uid && resource.data.statut == 'attente' && request.resource.data.statut == 'annulee');
+      allow delete: if isAdmin();
+    }
+
     // ---------- Saisies du CRM ----------
     match /crm/{section} {
       allow read: if active();

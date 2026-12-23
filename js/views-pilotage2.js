@@ -31,6 +31,7 @@ M.alertes = () => {
   terrain().filter(c => !c.comptoir).forEach(c => {
     const lun = U.weekMonday(U.isoWeek(today)), n = S.d.visites.filter(v => v.commercial === c.code && v.date >= U.addD(lun, -7) && v.date < lun).length;
     const jour = new Date(today + 'T12:00:00').getDay();
+    if(window.Conges && Conges.absent(c.code, U.addD(lun, -7), U.addD(lun, -3))) return;
     if(jour >= 1 && jour <= 5 && n === 0 && S.d.visites.some(v => v.commercial === c.code)) out.push({id:'visites|' + c.code + '|' + U.isoWeek(U.addD(lun, -7)), niv:'warn', txt:`${c.nom} : aucune visite remontée la semaine dernière (synchro terrain ?).`, lien:'#/visites'});
   });
   const m2 = U.addM(cur, -2);

@@ -58,6 +58,7 @@ App.start = async () => {
   document.getElementById('view').innerHTML = `<div class="empty">${U.icon('refresh')}<p>Chargement des données CODIAL…</p></div>`;
   document.getElementById('app').classList.add('on');
   await S.init();                 /* saisies d'abord : portefeuilles et transferts fixent les propriétaires */
+  if(window.Conges) await Conges.charger();
   await C.load(A.scope());
   if(window.Cloud && Cloud.actif() && A.isAdmin()){ try { await Cloud.listerSauvegardes(); } catch(err){ console.warn(err); } }
   App.renderShell();
@@ -74,7 +75,7 @@ App.renderShell = () => {
     if(!items.length) return '';
     return `<div class="nav-g">${g.label}</div>` + items.map(r => A.attente(r.id)
       ? `<a href="#/${r.id}" data-r="${r.id}" class="off" title="${UI.CODIAL_TXT}">${U.icon(r.icon)}<span>${r.label}</span><span class="lk">${U.icon('lock')}</span></a>`
-      : `<a href="#/${r.id}" data-r="${r.id}">${U.icon(r.icon)}<span>${r.label}</span>${r.id === 'relances' && nRel ? `<span class="cnt">${nRel}</span>` : ''}</a>`).join('');
+      : `<a href="#/${r.id}" data-r="${r.id}">${U.icon(r.icon)}<span>${r.label}</span>${r.id === 'relances' && nRel ? `<span class="cnt">${nRel}</span>` : ''}${r.id === 'conges' && window.Conges && (Conges.aTraiter() + Conges.nouvellesReponses().length) ? `<span class="cnt">${Conges.aTraiter() + Conges.nouvellesReponses().length}</span>` : ''}</a>`).join('');
   }).join('');
   const tb = document.getElementById('teamBand');
   if(tb) tb.innerHTML = `<img class="lg" src="assets/logo-givedis.png" alt="GIVEDIS"><div class="faces">${(CONFIG.EQUIPE || []).map(([k, n]) => `<figure title="${e(n)}"><img src="assets/avatars/${k}.jpg" alt="${e(n)}"><figcaption>${e(n)}</figcaption></figure>`).join('')}</div>`;
