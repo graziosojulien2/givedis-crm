@@ -40,6 +40,8 @@ window.CONFIG.AVATARS = {
   direction: [['nathalie', 'Nathalie'], ['cecilia', 'Cécilia'], ['fabien', 'Fabien']],
   admin: [['julien', 'Julien Grazioso']]
 };
+/* Bandeau d'équipe en haut de l'appli */
+window.CONFIG.EQUIPE = [['lorris', 'Lorris'], ['clement', 'Clément'], ['gregory', 'Grégory'], ['fabien', 'Fabien'], ['mehdi', 'Mehdi'], ['pierre', 'Pierre'], ['nathalie', 'Nathalie'], ['cecilia', 'Cécilia']];
 /* Bibliothèques Firebase chargées seulement en ligne */
 window.CONFIG.chargerFirebase = () => CONFIG.SOURCE !== 'firebase' || window.firebase ? Promise.resolve() : ['app', 'auth', 'firestore'].reduce((p, m) => p.then(() => new Promise((ok, ko) => {
   const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-' + m + '-compat.js'; s.onload = ok; s.onerror = () => ko(new Error('Impossible de charger Firebase (connexion internet ?).')); document.head.appendChild(s);

@@ -76,6 +76,8 @@ App.renderShell = () => {
       ? `<a href="#/${r.id}" data-r="${r.id}" class="off" title="${UI.CODIAL_TXT}">${U.icon(r.icon)}<span>${r.label}</span><span class="lk">${U.icon('lock')}</span></a>`
       : `<a href="#/${r.id}" data-r="${r.id}">${U.icon(r.icon)}<span>${r.label}</span>${r.id === 'relances' && nRel ? `<span class="cnt">${nRel}</span>` : ''}</a>`).join('');
   }).join('');
+  const tb = document.getElementById('teamBand');
+  if(tb) tb.innerHTML = `<img class="lg" src="assets/logo-givedis.png" alt="GIVEDIS"><div class="faces">${(CONFIG.EQUIPE || []).map(([k, n]) => `<figure title="${e(n)}"><img src="assets/avatars/${k}.jpg" alt="${e(n)}"><figcaption>${e(n)}</figcaption></figure>`).join('')}</div>`;
   const fab = document.getElementById('fab'); if(fab){ fab.innerHTML = U.icon('plus') + 'Visite'; fab.classList.toggle('on', A.can('visites') && A.canEdit('visites')); }
   const ini = (u.nom || u.login).split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
   const prof = (A.PRESETS[u.preset] || {}).label || 'Profil personnalisé';

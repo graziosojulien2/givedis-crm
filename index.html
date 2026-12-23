@@ -376,6 +376,15 @@ table.heat td{background:#eef2f7}
 
 /* ---------- Impression (comptes rendus, fiches) ---------- */
 .print-only{display:none}
+/* Bandeau d'équipe */
+.team-band{display:flex;align-items:center;gap:18px;height:92px;padding:0 22px;background:linear-gradient(90deg,#0f2a48,#1f5a96 55%,#0f2a48);border-bottom:3px solid var(--orange,#e08a1e);overflow:hidden}
+.team-band .lg{height:30px;background:#fff;border-radius:6px;padding:4px 8px;flex:none}
+.team-band .faces{flex:1;display:flex;justify-content:space-around;align-items:center;min-width:0}
+.team-band figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.team-band figure img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);background:#fff}
+.team-band figcaption{color:#fff;font:600 11px var(--f-body);letter-spacing:.02em;opacity:.95}
+@media (max-width:640px){.team-band{height:56px;padding:0 8px;gap:6px}.team-band .lg,.team-band figcaption{display:none}.team-band .faces{justify-content:space-between}.team-band figure img{width:36px;height:36px}}
+@media print{.team-band{display:none!important}}
 /* Avatars */
 .avatars{display:flex;flex:none}
 .avatars img{width:var(--t);height:var(--t);border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 3px rgba(16,36,63,.3);background:#fff}
@@ -454,6 +463,7 @@ body.noscroll .fab{display:none!important}
   </aside>
   <div class="main">
     <div class="demo-band" id="demoBand" style="display:none"></div>
+    <div class="team-band" id="teamBand"></div>
     <header class="top">
       <div class="top-in">
         <button class="burger" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Menu"></button>
@@ -471,25 +481,25 @@ body.noscroll .fab{display:none!important}
 <div id="toasts"></div>
 
 <button class="fab" id="fab" onclick="ACT.visite()" aria-label="Nouvelle visite"></button>
-<script src="js/config.js?v=20261223l"></script>
-<script src="js/util.js?v=20261223l"></script>
-<script src="js/codial-demo.js?v=20261223l"></script>
-<script src="js/source-givedis-os.js?v=20261223l"></script>
-<script src="js/codial.js?v=20261223l"></script>
-<script src="js/auth.js?v=20261223l"></script>
-<script src="js/store.js?v=20261223l"></script>
-<script src="js/metier.js?v=20261223l"></script>
-<script src="js/ui.js?v=20261223l"></script>
-<script src="js/views-pilotage.js?v=20261223l"></script>
-<script src="js/views-portefeuille.js?v=20261223l"></script>
-<script src="js/views-client.js?v=20261223l"></script>
-<script src="js/views-codial.js?v=20261223l"></script>
-<script src="js/views-performance.js?v=20261223l"></script>
-<script src="js/views-primes2.js?v=20261223l"></script>
-<script src="js/views-pilotage2.js?v=20261223l"></script>
-<script src="js/views-donnees.js?v=20261223l"></script>
-<script src="js/views-admin.js?v=20261223l"></script>
-<script src="js/cloud.js?v=20261223l"></script>
-<script src="js/app.js?v=20261223l"></script>
+<script src="js/config.js?v=20261223m"></script>
+<script src="js/util.js?v=20261223m"></script>
+<script src="js/codial-demo.js?v=20261223m"></script>
+<script src="js/source-givedis-os.js?v=20261223m"></script>
+<script src="js/codial.js?v=20261223m"></script>
+<script src="js/auth.js?v=20261223m"></script>
+<script src="js/store.js?v=20261223m"></script>
+<script src="js/metier.js?v=20261223m"></script>
+<script src="js/ui.js?v=20261223m"></script>
+<script src="js/views-pilotage.js?v=20261223m"></script>
+<script src="js/views-portefeuille.js?v=20261223m"></script>
+<script src="js/views-client.js?v=20261223m"></script>
+<script src="js/views-codial.js?v=20261223m"></script>
+<script src="js/views-performance.js?v=20261223m"></script>
+<script src="js/views-primes2.js?v=20261223m"></script>
+<script src="js/views-pilotage2.js?v=20261223m"></script>
+<script src="js/views-donnees.js?v=20261223m"></script>
+<script src="js/views-admin.js?v=20261223m"></script>
+<script src="js/cloud.js?v=20261223m"></script>
+<script src="js/app.js?v=20261223m"></script>
 </body>
 </html>
