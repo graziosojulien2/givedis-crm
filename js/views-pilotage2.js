@@ -362,3 +362,63 @@ V.graphiques = {eyebrow:'Pilotage', title:'Graphiques', render(){
   </div>`;
 }};
 })();
+
+/* =================== MARGE PERDUE (baisse du taux de marge des clients existants) =================== */
+(function(){
+'use strict';
+const e = U.esc, V = window.VIEWS;
+/* Clients existants = acheteurs sur les mêmes mois en N et N-1, hors nouveaux clients de l'année.
+   Argent perdu = (taux N-1 − taux N) × CA N, pour chaque client dont le taux de marge a baissé. */
+M.margePerdue = (y, coms) => {
+  const lim = y === U.curYear() || y === C.dernierMois().slice(0, 4) ? C.dernierMois() : y + '-12';
+  const ms = U.monthsOfYear(y).filter(m => m <= lim), msP = ms.map(m => U.addM(m, -12));
+  const nouveaux = new Set(); coms.forEach(c => ms.forEach(m => M.nouveauxDuMois(c, m).forEach(x => nouveaux.add(x.client.code))));
+  const tous = [];
+  C.D.clients.filter(c => coms.includes(c.commercial) && !nouveaux.has(c.code)).forEach(c => {
+    const n = C.caCli(c.code, ms), p = C.caCli(c.code, msP);
+    if(n.ca <= 0 || p.ca <= 0) return;
+    const tN = n.marge / n.ca * 100, tP = p.marge / p.ca * 100;
+    tous.push({c, com:c.commercial, caN:n.ca, caP:p.ca, mN:n.marge, mP:p.marge, tN, tP, ecart:tN - tP, perdu:tN < tP ? (tP - tN) / 100 * n.ca : 0});
+  });
+  return {ms, lim, existants:tous, baisse:tous.filter(r => r.perdu > 0).sort((a, b) => b.perdu - a.perdu), nouveaux:nouveaux.size};
+};
+V.margeperdue = {eyebrow:'Pilotage', title:'Marge perdue', render(){
+  const y = UI.get('mp_year', C.dernierMois().slice(0, 4)), coms = UI.comFilter('mp_com'), yp = String(+y - 1);
+  const R = M.margePerdue(y, coms), lab = R.ms.length ? (R.ms.length === 12 ? 'toute l\'année' : 'janvier → ' + U.MOIS[+R.lim.slice(5) - 1]) : '';
+  const parPf = M.coms().filter(c => coms.includes(c.code)).map(k => {
+    const ex = R.existants.filter(r => r.com === k.code), b = R.baisse.filter(r => r.com === k.code);
+    const caN = U.sum(ex, r => r.caN), caP = U.sum(ex, r => r.caP), mN = U.sum(ex, r => r.mN), mP = U.sum(ex, r => r.mP);
+    return {k, ex:ex.length, nb:b.length, perdu:U.sum(b, r => r.perdu), tN:caN ? mN / caN * 100 : 0, tP:caP ? mP / caP * 100 : 0, top:b.slice(0, 3)};
+  });
+  const T = {ex:R.existants.length, nb:R.baisse.length, perdu:U.sum(R.baisse, r => r.perdu)};
+  const caN = U.sum(R.existants, r => r.caN), caP = U.sum(R.existants, r => r.caP); T.tN = caN ? U.sum(R.existants, r => r.mN) / caN * 100 : 0; T.tP = caP ? U.sum(R.existants, r => r.mP) / caP * 100 : 0;
+  const pts = v => (v > 0 ? '+' : '') + U.num1(v) + ' pt';
+  return `<div class="filters no-print">${UI.selYear('mp_year')}${M.coms().length > 1 ? UI.selCom('mp_com') : ''}<span class="spacer"></span><button class="btn ghost" onclick="window.print()">${U.icon('print')} PDF</button></div>
+  <p class="hint no-print" style="margin:-6px 0 14px">${lab} ${y} face aux mêmes mois ${yp} · clients existants uniquement (${R.nouveaux} nouveaux clients exclus)</p>
+  <div class="card print-only" style="border-top:5px solid var(--blue)"><div class="row between"><div><div class="eyebrow">Marge perdue ${y} · ${lab} · face à ${yp}</div><h2>État de l'année par portefeuille</h2></div><img src="assets/logo-givedis.png" alt="GIVEDIS" style="height:30px"></div><div class="hint">Édité le ${U.fdateL(U.todayIso())}</div></div>
+  <div class="grid g4" style="margin-bottom:16px">
+    ${UI.kpi('Argent perdu', U.eur(T.perdu), 'par la baisse du taux de marge', 'red')}
+    ${UI.kpi('Clients en baisse', U.num(T.nb) + ' / ' + U.num(T.ex), 'clients existants', 'orange')}
+    ${UI.kpi('Taux de marge ' + yp, U.pct(T.tP), 'clients existants')}
+    ${UI.kpi('Taux de marge ' + y, U.pct(T.tN), pts(T.tN - T.tP), T.tN >= T.tP ? 'green' : 'red')}</div>
+  <div class="card flush"><div class="card-h"><div><div class="eyebrow">Argent perdu = (taux ${yp} − taux ${y}) × CA ${y}, pour chaque client dont le taux a baissé</div><h3>État de l'année par portefeuille</h3></div></div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>Portefeuille</th><th class="num">Clients en baisse</th><th class="num">Taux ${yp}</th><th class="num">Taux ${y}</th><th class="num">Écart</th><th class="num">Argent perdu</th><th>Clients qui font perdre le plus</th></tr></thead><tbody>
+    ${parPf.map(p => `<tr><td><b>${e(p.k.comptoir ? 'Magasin' : p.k.nom)}</b></td><td class="num">${p.nb} <span class="hint">/ ${p.ex}</span></td><td class="num">${U.pct(p.tP)}</td><td class="num">${U.pct(p.tN)}</td><td class="num"><b class="${p.tN >= p.tP ? 'ok-t' : 'bad-t'}">${pts(p.tN - p.tP)}</b></td><td class="num"><b class="bad-t">${U.eur(p.perdu)}</b></td>
+      <td class="small">${p.top.map(r => `<a href="#/client/${r.c.code}">${e(r.c.nom)}</a> <span class="bad-t">${U.eur(r.perdu)}</span>`).join(' · ') || '<span class="mute">—</span>'}</td></tr>`).join('')}</tbody>
+    ${parPf.length > 1 ? `<tfoot><tr><td>Total GIVEDIS</td><td class="num">${T.nb} / ${T.ex}</td><td class="num">${U.pct(T.tP)}</td><td class="num">${U.pct(T.tN)}</td><td class="num">${pts(T.tN - T.tP)}</td><td class="num">${U.eur(T.perdu)}</td><td></td></tr></tfoot>` : ''}</table></div></div>
+  <div class="card flush"><div class="card-h"><div><div class="eyebrow">${R.baisse.length} clients dont le taux de marge a baissé · du plus grand montant perdu au plus petit</div><h3>Argent perdu client par client</h3></div></div>
+    ${UI.table('mp_t', R.baisse, [
+      {key:'nom', label:'Client', w:'220px', fmt:r => `<a href="#/client/${r.c.code}">${e(r.c.nom)}</a>${r.c.ville ? `<div class="hint">${e(r.c.ville)}</div>` : ''}`, get:r => r.c.nom},
+      {key:'com', label:'Portefeuille', fmt:r => e(C.nomCom(r.com)), get:r => C.nomCom(r.com)},
+      {key:'caP', label:'CA ' + yp, num:true, fmt:r => U.eur(r.caP), get:r => r.caP},
+      {key:'caN', label:'CA ' + y, num:true, fmt:r => U.eur(r.caN), get:r => r.caN},
+      {key:'mP', label:'Marge ' + yp, num:true, fmt:r => U.eur(r.mP), get:r => r.mP},
+      {key:'mN', label:'Marge ' + y, num:true, fmt:r => U.eur(r.mN), get:r => r.mN},
+      {key:'tP', label:'Taux ' + yp, num:true, fmt:r => U.pct(r.tP), get:r => r.tP},
+      {key:'tN', label:'Taux ' + y, num:true, fmt:r => U.pct(r.tN), get:r => r.tN},
+      {key:'ecart', label:'Écart', num:true, fmt:r => `<span class="bad-t">${pts(r.ecart)}</span>`, get:r => r.ecart},
+      {key:'perdu', label:'Argent perdu', num:true, fmt:r => `<b class="bad-t">${U.eur(r.perdu)}</b>`, get:r => r.perdu}],
+      {sort:'perdu', per:30, csv:'Marge_perdue_' + y, empty:'Aucun client existant en baisse de taux de marge.',
+       foot:{nom:R.baisse.length + ' clients', caP:U.eur(U.sum(R.baisse, r => r.caP)), caN:U.eur(U.sum(R.baisse, r => r.caN)), mP:U.eur(U.sum(R.baisse, r => r.mP)), mN:U.eur(U.sum(R.baisse, r => r.mN)), perdu:U.eur(T.perdu)}})}</div>`;
+}};
+})();

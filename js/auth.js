@@ -32,6 +32,7 @@ A.RUBRIQUES = [
   {id:'bilan',       g:'pilotage', label:'Bilan annuel', icon:'layers'},
   {id:'reunion',     g:'pilotage', label:'Réunion hebdomadaire', icon:'users'},
   {id:'graphiques',  g:'pilotage', label:'Graphiques', icon:'trendUp'},
+  {id:'margeperdue', g:'pilotage', label:'Marge perdue', icon:'trendDown'},
   {id:'compterendu', g:'pilotage', label:'Compte rendu mensuel', icon:'report'},
   {id:'devis',       g:'codial', label:'Devis', icon:'file', type:'DE'},
   {id:'commandes',   g:'codial', label:'Commandes', icon:'cart', type:'CC'},
@@ -75,7 +76,7 @@ const ALL_R = A.RUBRIQUES.map(r => r.id), ALL_E = A.EDITS.map(e => e.id);
 A.PRESETS = {
   admin:      {label:'Administrateur', rubriques:ALL_R, edits:ALL_E, perimetre:{mode:'tous', coms:[]}, voirMarges:true},
   direction:  {label:'Direction', rubriques:ALL_R.filter(r => !['utilisateurs','connexion','sauvegarde','journal'].includes(r)), edits:['motDirection'], perimetre:{mode:'tous', coms:[]}, voirMarges:true},
-  commercial: {label:'Commercial', rubriques:['dashboard','clients','portefeuille','visites','relances','objectifs','analyse','actifs','reunion','devis','commandes','livraisons','factures','reglements','articles','prix','primes','nouveaux'], edits:['visites','relances','notes'], perimetre:{mode:'siens', coms:[]}, voirMarges:true},
+  commercial: {label:'Commercial', rubriques:['dashboard','clients','portefeuille','visites','relances','objectifs','analyse','margeperdue','actifs','reunion','devis','commandes','livraisons','factures','reglements','articles','prix','primes','nouveaux'], edits:['visites','relances','notes'], perimetre:{mode:'siens', coms:[]}, voirMarges:true},
   consultation:{label:'Consultation', rubriques:['dashboard','clients','devis','commandes','factures','articles'], edits:[], perimetre:{mode:'tous', coms:[]}, voirMarges:false}
 };
 
@@ -187,8 +188,8 @@ A.logout = async () => {
 /* ---------------- Droits ---------------- */
 A.isAdmin = () => !!A.current && A.current.preset === 'admin';
 A.absent = r => !!(window.C && C.D && C.D.meta && (C.D.meta.absent || []).includes(r));
-A.droit = r => !!A.current && (A.isAdmin() || (A.current.rubriques || []).includes(r));
-A.can = r => A.droit(r) && !A.absent(r);
+A.droit = r => !!A.current && (A.isAdmin() || (A.current.rubriques || []).includes(r)) && (r !== 'margeperdue' || A.marges());
+A.can = r => A.droit(r) && !A.absent(r) && (r !== 'margeperdue' || A.marges());
 /* Rubrique autorisée sur le compte mais en attente des données CODIAL : affichée grisée */
 A.attente = r => A.droit(r) && A.absent(r);
 A.sansLignes = () => !!(window.C && C.D && C.D.meta && C.D.meta.sansLignes);
