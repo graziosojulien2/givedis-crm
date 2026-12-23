@@ -21,7 +21,7 @@ V.primes = {eyebrow:'Performance', title:'Primes', render(){
         <div class="num"><div style="font-family:var(--f-title);font-size:32px;font-weight:700;line-height:1">${U.eur(p.total)}</div><div class="hint">sur ${U.eur(p.potentiel)} possibles</div></div></div>
       ${p.gateActif ? `<div class="note ${p.gateOk ? 'blue' : 'orange'}" style="margin-bottom:12px">${p.gateOk ? U.icon('check') : U.icon('lock')} Palier d'ouverture : <b>${U.pct(p.gateVal)}</b> de l'objectif CA (${U.eur(p.st.ca)} / ${U.eur(p.obj.ca)}) — seuil ${p.gateSeuil} % ${p.gateOk ? '<b>atteint</b>' : '<b>non atteint</b> : aucune prime versée ce mois'}</div>` : ''}
       <table class="t"><thead><tr><th>Critère</th><th class="num">Réalisé</th><th class="num">Cible</th><th style="width:110px">Atteinte</th><th class="num">Prime</th></tr></thead><tbody>
-      ${p.lignes.map(l => `<tr><td>${e(l.label)}${l.mode === 'seuil' ? ' ' + UI.tag('tout ou rien') : ''}</td><td class="num"><b>${M.fmtCrit(l, l.valeur)}</b></td>
+      ${p.lignes.map(l => `<tr><td>${e(l.label)}${l.mode === 'seuil' ? ' ' + UI.tag('tout ou rien') : ''}${l.accorde ? ' ' + UI.tag('accordé à la main', 'green') : ''}${A.canEdit('regles') && !p.fige && l.id && l.id !== 'actifs' ? ` <button class="lnk small no-print" onclick="ACT.accorder('${mk}','${c.code}','${l.id}')">${l.accorde ? 'retirer' : 'accorder'}</button>` : ''}</td><td class="num"><b>${M.fmtCrit(l, l.valeur)}</b></td>
         <td class="num">${l.sansObjectif ? '<span class="warn-t">objectif à saisir</span>' : M.fmtCrit(l, l.cible)}</td>
         <td>${U.progress(l.taux, l.taux >= 100 ? 'ok' : l.taux >= 70 ? 'warn' : 'bad')}<div class="hint">${U.pct(Math.min(l.taux, 999))}</div></td>
         <td class="num"><b class="${l.montant_du ? 'ok-t' : 'mute'}">${U.eur(l.montant_du)}</b><div class="hint">/ ${U.eur(l.montant)}</div></td></tr>`).join('')}
@@ -32,6 +32,12 @@ V.primes = {eyebrow:'Performance', title:'Primes', render(){
     </tbody></table></div></div>`;
 }};
 
+ACT.accorder = async (mk, com, id) => {
+  const P = S.d.primes, a = (P.accordes = P.accordes || {}), m = (a[mk] = a[mk] || {}), l = (m[com] = m[com] || []);
+  const i = l.indexOf(id); if(i >= 0) l.splice(i, 1); else l.push(id);
+  if(!l.length) delete m[com]; if(!Object.keys(m).length) delete a[mk];
+  await S.save('primes'); App.render();
+};
 /* =================== RÈGLES DE PRIME =================== */
 V.regles = {eyebrow:'Performance · saisie', title:'Règles de prime', render(){
   const P = S.d.primes, ed = A.canEdit('regles');
