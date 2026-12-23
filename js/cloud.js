@@ -271,4 +271,103 @@ ACT.cloudReprise = async f => {
   } catch(err){ msg(`<div class="note orange">${e(err.message)}</div>`); }
 };
 ACT.cloudMois = async mk => { C.raw.meta.dernierMoisComplet = mk; C.raw.meta.dernierMoisChoisi = mk; await db().doc('codial/meta').set({dernierMoisComplet:mk, dernierMoisChoisi:mk}, {merge:true}); C.rebuild(); App.render(); };
+
+/* =====================================================================
+   SAUVEGARDE MENSUELLE (saisies) — en ligne + ordinateur + Google Drive
+   Rappel à l'administrateur à partir du 1er vendredi du mois, à chaque
+   ouverture, tant que la sauvegarde du mois n'est pas faite.
+   En ligne : crm_sauvegardes/{AAAA-MM} (+ parts/{i}), 12 dernières gardées.
+   ===================================================================== */
+const SAUV = 'crm_sauvegardes', GARDER = 12, PART = 800000;
+const DRIVE_DOSSIER = 'GIVEDIS CRM - Sauvegardes';
+Cloud.premierVendredi = mk => { const d = new Date(mk + '-01T12:00:00'); while(d.getDay() !== 5) d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
+Cloud.sauvegardes = null;
+Cloud.listerSauvegardes = async () => {
+  if(!Cloud.actif() || !A.isAdmin()) return [];
+  const s = await db().collection(SAUV).get();
+  Cloud.sauvegardes = s.docs.map(d => Object.assign({id:d.id}, d.data())).sort((a, b) => b.id.localeCompare(a.id));
+  return Cloud.sauvegardes;
+};
+Cloud.rappelDu = () => {
+  if(!Cloud.actif() || !A.isAdmin() || !Cloud.sauvegardes) return false;
+  const mk = U.curMk();
+  return U.todayIso() >= Cloud.premierVendredi(mk) && !Cloud.sauvegardes.some(x => x.id === mk);
+};
+/* Jeton Google Drive (accès limité aux fichiers créés par le CRM) — demandé au clic */
+const jetonDrive = async () => {
+  const p = new firebase.auth.GoogleAuthProvider();
+  p.addScope('https://www.googleapis.com/auth/drive.file');
+  p.setCustomParameters({login_hint:CONFIG.ADMIN_EMAIL});
+  const u = firebase.auth().currentUser;
+  const r = await u.reauthenticateWithPopup(p);
+  return r.credential && r.credential.accessToken;
+};
+const drive = async (jeton, url, opts={}) => { const r = await fetch(url, Object.assign({}, opts, {headers:Object.assign({Authorization:'Bearer ' + jeton}, opts.headers || {})})); if(!r.ok) throw new Error('Google Drive : ' + r.status + ' ' + (await r.text()).slice(0, 160)); return r.json(); };
+const versDrive = async (jeton, nom, texte) => {
+  const q = encodeURIComponent(`name='${DRIVE_DOSSIER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const l = await drive(jeton, 'https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id)');
+  let dossier = l.files && l.files[0] && l.files[0].id;
+  if(!dossier) dossier = (await drive(jeton, 'https://www.googleapis.com/drive/v3/files?fields=id', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:DRIVE_DOSSIER, mimeType:'application/vnd.google-apps.folder'})})).id;
+  const b = 'gcrm' + Date.now(), corps = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:nom, parents:[dossier], mimeType:'application/json'})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${texte}\r\n--${b}--`;
+  return drive(jeton, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {method:'POST', headers:{'Content-Type':'multipart/related; boundary=' + b}, body:corps});
+};
+Cloud.sauvegarder = async () => {
+  if(!A.isAdmin()) throw new Error('Réservé à l\'administrateur.');
+  const res = {drive:null, driveErr:null};
+  /* 1. Google Drive : l'autorisation doit être demandée tout de suite après le clic */
+  let jeton = null;
+  try { jeton = await jetonDrive(); } catch(err){ res.driveErr = err.code === 'auth/popup-closed-by-user' ? 'fenêtre Google fermée' : (err.message || String(err)); }
+  /* 2. Contenu : toutes les saisies + la liste des comptes (sans mot de passe) */
+  const comptes = (await A.list()).map(u => { const x = Object.assign({}, u); delete x.hash; return x; });
+  const mk = U.curMk(), le = new Date().toISOString();
+  const texte = JSON.stringify({app:'GIVEDIS CRM', type:'sauvegarde mensuelle', mois:mk, exportedAt:le, par:A.current.nom, comptes, data:S.d});
+  const nom = 'givedis-crm-sauvegarde-' + U.todayIso() + '.json';
+  /* 3. En ligne, en morceaux (limite de 1 Mo par document) */
+  const parts = []; for(let i = 0; i < texte.length; i += PART) parts.push(texte.slice(i, i + PART));
+  const ref = db().collection(SAUV).doc(mk);
+  const anc = await ref.collection('parts').get();
+  const ops = anc.docs.map(d => ({ref:d.ref, del:true}));
+  parts.forEach((t, i) => ops.push({ref:ref.collection('parts').doc(String(i).padStart(3, '0')), data:{t}}));
+  await ecrireLot(ops);
+  const info = {le, par:A.current.nom, nbParts:parts.length, taille:texte.length, visites:S.d.visites.length, relances:S.d.relances.length, notes:S.d.notes.length, fichier:nom};
+  /* 4. Copie Google Drive */
+  if(jeton){ try { res.drive = await versDrive(jeton, nom, texte); info.drive = res.drive.webViewLink || res.drive.id; } catch(err){ res.driveErr = err.message; } }
+  await ref.set(info);
+  /* 5. Ordinateur */
+  U.download(nom, texte, 'application/json');
+  /* 6. On garde les 12 dernières */
+  const toutes = await Cloud.listerSauvegardes();
+  for(const x of toutes.slice(GARDER)){ const p = await db().collection(SAUV).doc(x.id).collection('parts').get(); await ecrireLot(p.docs.map(d => ({ref:d.ref, del:true})).concat([{ref:db().collection(SAUV).doc(x.id), del:true}])); }
+  await Cloud.listerSauvegardes();
+  return Object.assign(res, info);
+};
+Cloud.restaurer = async id => {
+  const p = await db().collection(SAUV).doc(id).collection('parts').get();
+  const texte = p.docs.sort((a, b) => a.id.localeCompare(b.id)).map(d => d.data().t).join('');
+  const o = JSON.parse(texte);
+  await S.importJSON(o);
+  return o;
+};
+ACT.sauvegarder = async () => {
+  U.toast('Sauvegarde en cours…');
+  try {
+    const r = await Cloud.sauvegarder();
+    U.toast(`Sauvegarde du mois faite : en ligne, sur ton ordinateur${r.drive ? ' et sur Google Drive' : ''}.`, 'ok');
+    if(r.driveErr) U.toast('Copie Google Drive non faite : ' + e(r.driveErr), 'bad');
+    App.refreshNav(); App.render();
+  } catch(err){ U.toast('Sauvegarde impossible : ' + e(err.message), 'bad'); }
+};
+ACT.restaurerSauv = id => U.confirm(`Restaurer la sauvegarde ${e(id)} ? Toutes les saisies actuelles (visites, relances, notes, objectifs, règles…) seront remplacées par celles de cette sauvegarde.`, async () => {
+  try { U.toast('Restauration en cours…'); await Cloud.restaurer(id); U.toast('Sauvegarde restaurée.', 'ok'); App.refreshNav(); App.render(); }
+  catch(err){ U.toast('Restauration impossible : ' + e(err.message), 'bad'); }
+}, 'Restaurer');
+Cloud.carteSauvegardes = () => {
+  const l = Cloud.sauvegardes || [], mk = U.curMk(), fait = l.some(x => x.id === mk);
+  return `<div class="card" style="border-top-color:${fait ? 'var(--green)' : 'var(--orange)'}"><div class="card-h"><div><div class="eyebrow">Chaque 1er vendredi du mois · en ligne + ordinateur + Google Drive (${e(CONFIG.ADMIN_EMAIL)})</div><h3>${U.icon('save')} Sauvegarde mensuelle des saisies</h3></div>
+      ${fait ? UI.tag('Faite ce mois-ci', 'green') : UI.tag(U.todayIso() >= Cloud.premierVendredi(mk) ? 'À faire' : 'Prochaine le ' + U.fdate(Cloud.premierVendredi(mk)), 'orange')}</div>
+    <p class="small" style="margin-top:0">Enregistre toutes les saisies (visites, relances, notes, objectifs, règles de prime, chiffres officiels, réunions, clôtures, portefeuilles, transferts) et la liste des comptes. Les 12 dernières restent en ligne. Les chiffres (CA, marge) se reconstruisent depuis la sauvegarde GIVEDIS OS ou le fichier compta.</p>
+    <button class="btn" onclick="ACT.sauvegarder()">${U.icon('save')} Faire la sauvegarde ${fait ? 'de nouveau' : 'du mois'}</button>
+    ${l.length ? `<table class="t" style="margin-top:12px"><thead><tr><th>Mois</th><th>Faite le</th><th>Par</th><th class="num">Visites</th><th>Google Drive</th><th></th></tr></thead><tbody>${l.map(x => `<tr><td><b>${U.monthLabel(x.id)}</b></td><td>${U.fdate((x.le || '').slice(0, 10))} ${(x.le || '').slice(11, 16)}</td><td>${e(x.par || '')}</td><td class="num">${U.num(x.visites || 0)}</td>
+      <td>${x.drive ? (String(x.drive).startsWith('http') ? `<a href="${e(x.drive)}" target="_blank" rel="noopener">ouvrir</a>` : UI.tag('copiée', 'green')) : '<span class="mute">—</span>'}</td><td class="num"><button class="btn ghost sm" onclick="ACT.restaurerSauv('${x.id}')">Restaurer</button></td></tr>`).join('')}</tbody></table>` : '<p class="hint" style="margin-top:10px">Aucune sauvegarde en ligne pour l\'instant.</p>'}</div>`;
+};
 })();

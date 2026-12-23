@@ -48,6 +48,12 @@ service cloud.firestore {
     // Historique des visites repris de GIVEDIS OS (paquets, lecture seule)
     match /crm_visites_hist/{doc}  { allow read: if inScope(resource.data.commercial); allow write: if isAdmin(); }
 
+    // Sauvegardes mensuelles des saisies (administrateur uniquement)
+    match /crm_sauvegardes/{id} {
+      allow read, write: if isAdmin();
+      match /parts/{p} { allow read, write: if isAdmin(); }
+    }
+
     // ---------- Saisies du CRM ----------
     match /crm/{section} {
       allow read: if active();

@@ -158,7 +158,7 @@ V.sauvegarde = {eyebrow:'Administration', title:'Sauvegarde & import', after(){
       ${C.raw && GOS.fichierConnu ? '' : ''}<label class="btn" style="cursor:pointer">${U.icon('upload')} Charger la sauvegarde GIVEDIS OS<input type="file" accept=".json" style="display:none" onchange="ACT.gosCharger(this.files[0])"></label>
       <span id="gosReprendre"></span>`}
     <div id="gosMsg" style="margin-top:10px"></div></div>`;
-  return (CONFIG.SOURCE === 'firebase' && A.isAdmin() ? Cloud.carte() : '') + carteTest + `<div class="grid g3">
+  return (CONFIG.SOURCE === 'firebase' && A.isAdmin() ? Cloud.carteSauvegardes() + Cloud.carte() : '') + carteTest + `<div class="grid g3">
     <div class="card"><h3 style="margin-bottom:8px">${U.icon('download')} Sauvegarder les saisies</h3>
       <p class="small">Télécharge un fichier avec tout ce qui est saisi à la main : objectifs, ${d.visites.length} visites, ${d.relances.length} relances, ${d.notes.length} notes, règles de prime, corrections officielles, coûts, commentaires. Les données CODIAL n'y sont pas (elles restent dans CODIAL).</p>
       <button class="btn" onclick="U.download('givedis-crm-saisies-${U.todayIso()}.json', S.exportJSON(), 'application/json')">${U.icon('download')} Télécharger la sauvegarde</button></div>

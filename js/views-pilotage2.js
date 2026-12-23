@@ -60,6 +60,7 @@ function checklist(){
     [vis, 'Visites du mois remontées pour chaque commercial', '#/visites'], [reu, 'Réunion hebdomadaire de la semaine faite', '#/reunion'],
     [cr, `Compte rendu mensuel de ${U.monthLabel(mk).toLowerCase()} rédigé pour chaque commercial`, '#/compterendu'],
     [!al, al ? al + ' alerte(s) « à corriger » restante(s)' : 'Aucune alerte « à corriger »', '#/dashboard'], [clo, `Primes de ${U.monthLabel(mk).toLowerCase()} clôturées`, '#/primes']];
+  if(window.Cloud && Cloud.actif() && A.isAdmin() && Cloud.sauvegardes) items.push([Cloud.sauvegardes.some(x => x.id === U.curMk()), 'Sauvegarde mensuelle des saisies faite', '#/sauvegarde']);
   const fait = items.filter(i => i[0]).length;
   return `<div class="card no-print" style="border-left:4px solid ${fait === items.length ? 'var(--green)' : 'var(--acc2)'}"><div class="card-h"><div><div class="eyebrow">Fin de mois</div><h3>Checklist de clôture · ${U.monthLabel(mk)}</h3></div>${UI.tag(fait + ' / ' + items.length, fait === items.length ? 'green' : 'blue')}</div>
     ${items.map(i => `<div class="row" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><span style="font-size:16px;color:${i[0] ? 'var(--green)' : 'var(--ink3)'}">${i[0] ? '✔' : '○'}</span><span style="flex:1" class="${i[0] ? 'mute' : ''}">${e(i[1])}</span>${i[0] ? '' : `<a class="small" href="${i[2]}">Ouvrir</a>`}</div>`).join('')}</div>`;

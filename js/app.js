@@ -59,6 +59,7 @@ App.start = async () => {
   document.getElementById('app').classList.add('on');
   await S.init();                 /* saisies d'abord : portefeuilles et transferts fixent les propriétaires */
   await C.load(A.scope());
+  if(window.Cloud && Cloud.actif() && A.isAdmin()){ try { await Cloud.listerSauvegardes(); } catch(err){ console.warn(err); } }
   App.renderShell();
   window.addEventListener('hashchange', App.render);
   App.render();
@@ -84,7 +85,9 @@ App.renderShell = () => {
   document.getElementById('syncInfo').innerHTML = `<span class="dot ${m.source === 'firebase' ? 'ok' : ''}"></span>${m.source === 'demo' ? 'CODIAL : données de démonstration' : m.source === 'givedis-os' ? 'Test : données GIVEDIS OS' : m.sansLignes ? (m.publieLe ? 'Chiffres compta publiés le ' + U.fdate(m.publieLe.slice(0, 10)) : 'Aucun chiffre en ligne') : 'CODIAL synchronisé le ' + U.fdate((m.derniereSynchro || '').slice(0, 10)) + ' à ' + (m.derniereSynchro || '').slice(11, 16)}`;
   const band = document.getElementById('demoBand');
   if(m.source === 'givedis-os'){ band.style.display = 'flex'; band.innerHTML = `${U.icon('alert')}<span><b>Mode test — données GIVEDIS OS</b> (sauvegarde ${U.esc(m.fichier || '')}). Chiffres par client et par mois uniquement : devis, commandes, factures détaillées, articles, prix, règlements et achats arriveront avec CODIAL. Rien n'est modifié dans GIVEDIS OS. ${A.can('sauvegarde') ? '<a href="#/sauvegarde">Gérer le mode test</a>' : ''}</span>`; }
+  else if(window.Cloud && Cloud.rappelDu()){ band.style.display = 'flex'; band.innerHTML = `${U.icon('alert')}<span><b>Sauvegarde mensuelle à faire.</b> Le premier vendredi du mois (${U.fdate(Cloud.premierVendredi(U.curMk()))}) est passé : enregistre les saisies en ligne, sur ton ordinateur et sur Google Drive.</span><button class="btn sm" style="margin-left:auto" onclick="ACT.sauvegarder()">${U.icon('save')} Faire la sauvegarde</button>`; }
   else if(m.source === 'demo'){ band.style.display = 'flex'; band.innerHTML = `${U.icon('alert')}<span><b>Mode démonstration.</b> Les données CODIAL sont fictives ; les saisies sont enregistrées sur ce poste uniquement. Tout passera en réel au branchement de CODIAL.</span>`; }
+  else { band.style.display = 'none'; band.innerHTML = ''; }
 };
 App.firstAllowed = () => (A.RUBRIQUES.find(r => A.can(r.id)) || {id:'compte'}).id;
 
