@@ -376,6 +376,10 @@ table.heat td{background:#eef2f7}
 
 /* ---------- Impression (comptes rendus, fiches) ---------- */
 .print-only{display:none}
+/* Avatars */
+.avatars{display:flex;flex:none}
+.avatars img{width:var(--t);height:var(--t);border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 3px rgba(16,36,63,.3);background:#fff}
+.avatars img+img{margin-left:calc(var(--t) * -.38)}
 /* Grisé CODIAL */
 .kpi.off,.card.off{opacity:.6;filter:grayscale(1);background:repeating-linear-gradient(135deg,var(--paper2) 0 10px,#eef2f7 10px 20px)!important}
 .kpi.off .val{font-size:20px;color:var(--steel-500)}
@@ -467,25 +471,25 @@ body.noscroll .fab{display:none!important}
 <div id="toasts"></div>
 
 <button class="fab" id="fab" onclick="ACT.visite()" aria-label="Nouvelle visite"></button>
-<script src="js/config.js?v=20261223j"></script>
-<script src="js/util.js?v=20261223j"></script>
-<script src="js/codial-demo.js?v=20261223j"></script>
-<script src="js/source-givedis-os.js?v=20261223j"></script>
-<script src="js/codial.js?v=20261223j"></script>
-<script src="js/auth.js?v=20261223j"></script>
-<script src="js/store.js?v=20261223j"></script>
-<script src="js/metier.js?v=20261223j"></script>
-<script src="js/ui.js?v=20261223j"></script>
-<script src="js/views-pilotage.js?v=20261223j"></script>
-<script src="js/views-portefeuille.js?v=20261223j"></script>
-<script src="js/views-client.js?v=20261223j"></script>
-<script src="js/views-codial.js?v=20261223j"></script>
-<script src="js/views-performance.js?v=20261223j"></script>
-<script src="js/views-primes2.js?v=20261223j"></script>
-<script src="js/views-pilotage2.js?v=20261223j"></script>
-<script src="js/views-donnees.js?v=20261223j"></script>
-<script src="js/views-admin.js?v=20261223j"></script>
-<script src="js/cloud.js?v=20261223j"></script>
-<script src="js/app.js?v=20261223j"></script>
+<script src="js/config.js?v=20261223k"></script>
+<script src="js/util.js?v=20261223k"></script>
+<script src="js/codial-demo.js?v=20261223k"></script>
+<script src="js/source-givedis-os.js?v=20261223k"></script>
+<script src="js/codial.js?v=20261223k"></script>
+<script src="js/auth.js?v=20261223k"></script>
+<script src="js/store.js?v=20261223k"></script>
+<script src="js/metier.js?v=20261223k"></script>
+<script src="js/ui.js?v=20261223k"></script>
+<script src="js/views-pilotage.js?v=20261223k"></script>
+<script src="js/views-portefeuille.js?v=20261223k"></script>
+<script src="js/views-client.js?v=20261223k"></script>
+<script src="js/views-codial.js?v=20261223k"></script>
+<script src="js/views-performance.js?v=20261223k"></script>
+<script src="js/views-primes2.js?v=20261223k"></script>
+<script src="js/views-pilotage2.js?v=20261223k"></script>
+<script src="js/views-donnees.js?v=20261223k"></script>
+<script src="js/views-admin.js?v=20261223k"></script>
+<script src="js/cloud.js?v=20261223k"></script>
+<script src="js/app.js?v=20261223k"></script>
 </body>
 </html>

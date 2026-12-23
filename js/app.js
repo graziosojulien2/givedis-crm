@@ -79,7 +79,7 @@ App.renderShell = () => {
   const fab = document.getElementById('fab'); if(fab){ fab.innerHTML = U.icon('plus') + 'Visite'; fab.classList.toggle('on', A.can('visites') && A.canEdit('visites')); }
   const ini = (u.nom || u.login).split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
   const prof = (A.PRESETS[u.preset] || {}).label || 'Profil personnalisé';
-  document.getElementById('sideFoot').innerHTML = `<div class="who"><div class="avatar">${e(ini)}</div><div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e(u.nom || u.login)}</div><div class="role">${e(prof)}${u.commercial ? ' · ' + e(C.nomCom(u.commercial)) : ''}</div></div>
+  document.getElementById('sideFoot').innerHTML = `<div class="who">${UI.avatar(u, (CONFIG.AVATARS[u.commercial] || CONFIG.AVATARS[u.preset] || []).length > 1 ? 28 : 34)}<div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e(u.nom || u.login)}</div><div class="role">${e(prof)}${u.commercial ? ' · ' + e(C.nomCom(u.commercial)) : ''}</div></div>
     <button title="Mon compte" onclick="location.hash='#/compte'">${U.icon('user')}</button><button title="Se déconnecter" onclick="A.logout()">${U.icon('logout')}</button></div>`;
   const m = C.D.meta || {};
   document.getElementById('syncInfo').innerHTML = `<span class="dot ${m.source === 'firebase' ? 'ok' : ''}"></span>${m.source === 'demo' ? 'CODIAL : données de démonstration' : m.source === 'givedis-os' ? 'Test : données GIVEDIS OS' : m.sansLignes ? (m.publieLe ? 'Chiffres compta publiés le ' + U.fdate(m.publieLe.slice(0, 10)) : 'Aucun chiffre en ligne') : 'CODIAL synchronisé le ' + U.fdate((m.derniereSynchro || '').slice(0, 10)) + ' à ' + (m.derniereSynchro || '').slice(11, 16)}`;
@@ -186,7 +186,7 @@ VIEWS.compte = {
     const u = A.current, p = u.perimetre || {};
     const rubs = A.RUBRIQUES.filter(r => A.can(r.id)).map(r => r.label);
     return `<div class="grid g2">
-      <div class="card"><h3 style="margin-bottom:12px">Mes accès</h3>
+      <div class="card"><div class="row" style="gap:14px;margin-bottom:12px">${UI.avatar(u, 56)}<h3 style="margin:0">Mes accès</h3></div>
         <dl class="dl-grid"><dt>Identifiant</dt><dd>${e(u.login)}</dd><dt>Profil</dt><dd>${e((A.PRESETS[u.preset] || {}).label || 'Personnalisé')}</dd>
         <dt>Périmètre</dt><dd>${A.isAdmin() || p.mode === 'tous' ? 'Tous les clients' : p.mode === 'siens' ? 'Mes clients (' + e(C.nomCom(u.commercial)) + ')' : 'Clients de : ' + (p.coms || []).map(C.nomCom).join(', ')}</dd>
         <dt>Marges et prix d'achat</dt><dd>${A.marges() ? 'Visibles' : 'Masqués'}</dd></dl>

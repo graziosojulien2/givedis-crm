@@ -17,7 +17,7 @@ V.utilisateurs = {eyebrow:'Administration', title:'Utilisateurs & droits',
     return `<div class="filters"><span class="hint">Chaque compte a un identifiant et un mot de passe. Vous choisissez ce qu'il voit (rubriques), ce qu'il peut saisir, et quelles données (périmètre).</span><span class="spacer"></span>
       <button class="btn orange" onclick="ACT.user()">${U.icon('plus')} Nouveau compte</button></div>
     <div class="card flush">${UI.table('users', l, [
-      {key:'nom', label:'Nom', fmt:u => `<b>${e(u.nom || '')}</b>${u.id === A.current.id ? ' ' + UI.tag('vous', 'blue') : ''}<div class="hint mono">${e(u.login)}</div>`, get:u => u.nom},
+      {key:'nom', label:'Nom', fmt:u => `<div class="row" style="gap:10px;flex-wrap:nowrap">${UI.avatar(u, 30)}<div><b>${e(u.nom || '')}</b>${u.id === A.current.id ? ' ' + UI.tag('vous', 'blue') : ''}<div class="hint mono">${e(u.login)}</div></div></div>`, get:u => u.nom},
       {key:'preset', label:'Profil', fmt:u => UI.tag((A.PRESETS[u.preset] || {}).label || 'Personnalisé', u.preset === 'admin' ? 'orange' : u.preset === 'direction' ? 'blue' : u.preset === 'commercial' ? 'green' : 'kraft'), get:u => u.preset},
       {key:'peri', label:'Périmètre', fmt:peri, get:u => (u.perimetre || {}).mode},
       {key:'rub', label:'Rubriques', num:true, fmt:u => u.preset === 'admin' ? 'toutes' : (u.rubriques || []).length + ' / ' + A.RUBRIQUES.length, get:u => (u.rubriques || []).length},

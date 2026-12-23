@@ -52,6 +52,12 @@ UI.csvT = id => {
 
 /* ---------------- Petits éléments ---------------- */
 UI.kpi = (label, val, sub='', cls='', click='') => `<div class="kpi ${cls} ${click ? 'click' : ''}" ${click ? `onclick="${click}"` : ''}><div class="lab">${label}</div><div class="val">${val}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+/* Avatar(s) d'un compte : photo du commercial, de l'équipe du magasin ou de la direction, sinon initiales */
+UI.avatar = (u, taille=34) => {
+  const A_ = CONFIG.AVATARS || {}, l = (u.commercial && A_[u.commercial]) || A_[u.preset] || null;
+  if(!l){ const ini = (u.nom || u.login || '?').split(/[\s@.]+/).filter(Boolean).map(x => x[0]).join('').slice(0, 2).toUpperCase(); return `<div class="avatar" style="width:${taille}px;height:${taille}px">${e(ini)}</div>`; }
+  return `<div class="avatars" style="--t:${taille}px" title="${e(l.map(x => x[1]).join(', '))}">${l.map(x => `<img src="assets/avatars/${x[0]}.jpg" alt="${e(x[1])}" loading="lazy">`).join('')}</div>`;
+};
 /* Éléments grisés en attente du branchement CODIAL */
 UI.CODIAL_TXT = 'Disponible au branchement CODIAL';
 UI.kpiOff = (label, sub) => `<div class="kpi off" title="${UI.CODIAL_TXT}"><div class="lab">${label}</div><div class="val">${U.icon('lock')}</div><div class="sub">${sub || UI.CODIAL_TXT}</div></div>`;
