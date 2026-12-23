@@ -32,13 +32,15 @@ Conges.jours = (deb, fin, demiDeb, demiFin) => {
 };
 
 /* ---------- Personnes ---------- */
+/* Commerciaux et équipe du magasin (par portefeuille), puis l'équipe de direction (CONFIG.CONGES_DIRECTION) */
 Conges.personnes = () => {
-  const A_ = CONFIG.AVATARS || {}, out = [];
-  M.coms ? null : null;
-  (C.raw && C.raw.commerciaux || []).forEach(c => (A_[c.code] || []).forEach(([k, n]) => out.push({k, nom:n, com:c.code, equipe:c.comptoir ? 'Magasin' : 'Commercial'})));
+  const A_ = CONFIG.AVATARS || {}, out = [], vus = new Set();
+  (C.raw && C.raw.commerciaux || []).forEach(c => (A_[c.code] || []).forEach(([k, n]) => { if(!vus.has(k)){ vus.add(k); out.push({k, nom:n, com:c.code, equipe:c.comptoir ? 'Magasin' : 'Commercial'}); } }));
+  (CONFIG.CONGES_DIRECTION || []).forEach(([k, n]) => { if(!vus.has(k)){ vus.add(k); out.push({k, nom:n, com:'DIR', equipe:'Direction'}); } });
   return out;
 };
-const mesPersonnes = () => { const u = A.current; if(!u) return []; const P = Conges.personnes(); if(A.isAdmin()) return P; return P.filter(p => p.com === u.commercial); };
+/* Pour qui ce compte peut-il demander ? Compte commercial / magasin : son portefeuille ; compte direction : l'équipe de direction */
+const mesPersonnes = () => { const u = A.current; if(!u) return []; const P = Conges.personnes(); if(A.isAdmin()) return P; if(u.preset === 'direction') return P.filter(p => p.com === 'DIR'); return P.filter(p => p.com === u.commercial); };
 const avatarDe = nom => { const p = Conges.personnes().find(x => x.nom === nom); return p ? `<img src="assets/avatars/${p.k}.jpg" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">` : ''; };
 
 /* ---------- Données ---------- */

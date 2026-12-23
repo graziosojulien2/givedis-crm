@@ -40,6 +40,8 @@ window.CONFIG.AVATARS = {
   direction: [['nathalie', 'Nathalie'], ['cecilia', 'Cécilia'], ['fabien', 'Fabien']],
   admin: [['julien', 'Julien Grazioso']]
 };
+/* Demandes de congé : équipe de direction (demandes faites depuis le compte DIRECTION) */
+window.CONFIG.CONGES_DIRECTION = [['nathalie', 'Nathalie'], ['cecilia', 'Cécilia'], ['pierre', 'Pierre']];
 /* Bandeau d'équipe en haut de l'appli */
 window.CONFIG.EQUIPE = [['lorris', 'Lorris'], ['clement', 'Clément'], ['gregory', 'Grégory'], ['fabien', 'Fabien'], ['mehdi', 'Mehdi'], ['pierre', 'Pierre'], ['nathalie', 'Nathalie'], ['cecilia', 'Cécilia']];
 /* Bibliothèques Firebase chargées seulement en ligne */

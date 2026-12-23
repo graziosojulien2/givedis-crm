@@ -78,7 +78,7 @@ A.EDITS = [
 const ALL_R = A.RUBRIQUES.map(r => r.id), ALL_E = A.EDITS.map(e => e.id);
 A.PRESETS = {
   admin:      {label:'Administrateur', rubriques:ALL_R, edits:ALL_E, perimetre:{mode:'tous', coms:[]}, voirMarges:true},
-  direction:  {label:'Direction', rubriques:ALL_R.filter(r => !['utilisateurs','connexion','sauvegarde','journal'].includes(r)), edits:['motDirection','validerConges'], perimetre:{mode:'tous', coms:[]}, voirMarges:true},
+  direction:  {label:'Direction', rubriques:ALL_R.filter(r => !['utilisateurs','connexion','sauvegarde','journal'].includes(r)), edits:['motDirection','validerConges','conges'], perimetre:{mode:'tous', coms:[]}, voirMarges:true},
   commercial: {label:'Commercial', rubriques:['dashboard','clients','portefeuille','visites','relances','objectifs','analyse','margeperdue','conges','actifs','reunion','devis','commandes','livraisons','factures','reglements','articles','prix','primes','nouveaux'], edits:['visites','relances','notes','conges'], perimetre:{mode:'siens', coms:[]}, voirMarges:true},
   consultation:{label:'Consultation', rubriques:['dashboard','clients','devis','commandes','factures','articles'], edits:[], perimetre:{mode:'tous', coms:[]}, voirMarges:false}
 };
