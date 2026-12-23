@@ -37,10 +37,15 @@ App.showLogin = (msg) => {
     catch(err){ document.getElementById('lgErr').textContent = /auth\//.test(err.code || '') ? 'Identifiant ou mot de passe incorrect.' : err.message; }
     btn.disabled = false;
   };
-  if(CONFIG.SOURCE === 'firebase') document.getElementById('lgDemo').insertAdjacentHTML('beforeend', `<div style="margin-top:8px"><a href="javascript:void(0)" onclick="App.premierAdmin()" class="small">Première installation : créer le compte administrateur</a></div>`);
+  if(CONFIG.SOURCE === 'firebase' && !document.getElementById('lgGoogle')) f.insertAdjacentHTML('afterend', `<button type="button" id="lgGoogle" class="btn ghost" style="width:100%;justify-content:center;margin-top:10px" onclick="App.google()"><svg viewBox="0 0 48 48" width="18" height="18"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Se connecter avec Google</button>`);
   setTimeout(() => document.getElementById('lgUser').focus(), 50);
 };
-/* Premier démarrage en ligne : l'administrateur (adresse de config.js) crée son mot de passe lui-même */
+App.google = async () => {
+  const err = document.getElementById('lgErr'); err.textContent = '';
+  try { await A.loginGoogle(); await App.start(); }
+  catch(x){ err.textContent = x.code === 'auth/popup-closed-by-user' ? '' : x.code === 'auth/unauthorized-domain' ? 'Ce site n\'est pas encore autorisé pour la connexion Google.' : (x.message || String(x)); }
+};
+/* (ancien démarrage par mot de passe, conservé sans lien) */
 App.premierAdmin = async () => {
   const em = document.getElementById('lgUser').value.trim().toLowerCase(), pw = document.getElementById('lgPass').value, err = document.getElementById('lgErr');
   if(em !== String(CONFIG.ADMIN_EMAIL).toLowerCase()){ err.textContent = 'Saisissez l\'adresse de l\'administrateur (' + CONFIG.ADMIN_EMAIL + ') et choisissez un mot de passe, puis cliquez de nouveau.'; return; }

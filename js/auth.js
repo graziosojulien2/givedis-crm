@@ -140,18 +140,27 @@ A.emailDe = async login => {
 };
 const estTech = email => String(email || '').endsWith('@' + DOM_TECH);
 /* ---------------- Connexion ---------------- */
+async function profilOuAdmin(user){
+  try { await chargerProfil(user); }
+  catch(err){
+    /* Premier démarrage : le compte de l'administrateur (config.js) crée son propre profil */
+    if(err.message === 'Profil introuvable' && String(user.email || '').toLowerCase() === String(CONFIG.ADMIN_EMAIL || '').toLowerCase()){
+      await firebase.firestore().doc('users/' + user.uid).set(Object.assign({login:user.email, nom:CONFIG.ADMIN_NOM || 'Administrateur', preset:'admin', commercial:null, actif:true}, JSON.parse(JSON.stringify(A.PRESETS.admin)), {label:null}));
+      await chargerProfil(user);
+    } else { await firebase.auth().signOut(); throw new Error(err.message === 'Profil introuvable' ? 'Ce compte n\'a pas accès au CRM. Demandez l\'accès à l\'administrateur.' : err.message); }
+  }
+}
+A.loginGoogle = async () => {
+  const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+  const cred = await firebase.auth().signInWithPopup(p);
+  await profilOuAdmin(cred.user);
+  return A.current;
+};
 A.login = async (login, pass) => {
   login = String(login || '').trim().toLowerCase();
   if(CONFIG.SOURCE === 'firebase'){
     const cred = await firebase.auth().signInWithEmailAndPassword(await A.emailDe(login), pass);
-    try { await chargerProfil(cred.user); }
-    catch(err){
-      /* Premier démarrage : l'adresse de l'administrateur (config.js) crée son propre profil */
-      if(err.message === 'Profil introuvable' && cred.user.email === String(CONFIG.ADMIN_EMAIL || '').toLowerCase()){
-        await firebase.firestore().doc('users/' + cred.user.uid).set(Object.assign({login:cred.user.email, nom:CONFIG.ADMIN_NOM || 'Administrateur', preset:'admin', commercial:null, actif:true}, JSON.parse(JSON.stringify(A.PRESETS.admin)), {label:null}));
-        await chargerProfil(cred.user);
-      } else { await firebase.auth().signOut(); throw err; }
-    }
+    await profilOuAdmin(cred.user);
     return A.current;
   }
   const u = USERS.find(x => x.login === login);

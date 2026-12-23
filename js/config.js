@@ -18,8 +18,8 @@ window.CONFIG = {
   /* 'demo' ou 'firebase' — en ligne (GitHub Pages) : Firebase ; ailleurs (aperçu, poste local) : démo */
   SOURCE: /github\.io$/.test(location.hostname) || /[?&]firebase=1/.test(location.search) ? 'firebase' : 'demo',
 
-  /* Adresse de l'administrateur : à la première connexion, ce compte crée son profil administrateur */
-  ADMIN_EMAIL: 'grazioso.julien@gmail.com',
+  /* Compte Google de l'administrateur : à sa première connexion « Se connecter avec Google », il crée son profil administrateur */
+  ADMIN_EMAIL: 'kjnconsulting.lyon@gmail.com',
   ADMIN_NOM: 'Julien Grazioso',
 
   /* Projet Firebase « GIVEDIS CRM » (indépendant de GIVEDIS OS) — console Firebase → Paramètres du projet → Vos applications */

@@ -30,7 +30,7 @@ service cloud.firestore {
       allow write: if isAdmin();
       // Premier démarrage : l'adresse de l'administrateur crée son propre profil administrateur
       allow create: if signedIn() && request.auth.uid == uid
-                    && request.auth.token.email == 'grazioso.julien@gmail.com'
+                    && request.auth.token.email == 'kjnconsulting.lyon@gmail.com'
                     && request.resource.data.preset == 'admin';
     }
     // Identifiant → adresse de connexion (aucune donnée sensible)
